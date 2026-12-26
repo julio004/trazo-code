@@ -1,0 +1,409 @@
+{
+ "seed": 91,
+ "trials": 18,
+ "scenarios": {
+  "smallBend": {
+   "name": "Pequeño y curvado 50 grados (px por lado)",
+   "x": [
+    160,
+    110,
+    80,
+    65,
+    55
+   ],
+   "results": [
+    {
+     "trazo": 18,
+     "zxing": 1,
+     "jsqr": 1,
+     "opencv": 0,
+     "qr": 1,
+     "wrong": 0,
+     "ms": 180,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 2,
+     "jsqr": 2,
+     "opencv": 0,
+     "qr": 3,
+     "wrong": 0,
+     "ms": 108,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 68,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 54,
+     "failed": [],
+     "crashes": 1
+    },
+    {
+     "trazo": 18,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 58,
+     "failed": [],
+     "crashes": 0
+    }
+   ]
+  },
+  "smallCrumple": {
+   "name": "Pequeño y arrugado 0,6 (px por lado)",
+   "x": [
+    160,
+    110,
+    80,
+    65,
+    55
+   ],
+   "results": [
+    {
+     "trazo": 18,
+     "zxing": 1,
+     "jsqr": 1,
+     "opencv": 0,
+     "qr": 1,
+     "wrong": 0,
+     "ms": 180,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 98,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 92,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 66,
+     "failed": [],
+     "crashes": 1
+    },
+    {
+     "trazo": 11,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 578,
+     "failed": [
+      1,
+      4,
+      5,
+      7,
+      14,
+      16,
+      17
+     ],
+     "crashes": 1
+    }
+   ]
+  },
+  "smallWave": {
+   "name": "Pequeño y ondulado 0,7 (px por lado)",
+   "x": [
+    160,
+    110,
+    80,
+    65,
+    55
+   ],
+   "results": [
+    {
+     "trazo": 18,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 188,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 91,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 61,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 17,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 96,
+     "failed": [
+      17
+     ],
+     "crashes": 0
+    },
+    {
+     "trazo": 14,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 131,
+     "failed": [
+      2,
+      7,
+      10,
+      16
+     ],
+     "crashes": 0
+    }
+   ]
+  },
+  "smallStain": {
+   "name": "Pequeño y manchado 10 % (px por lado)",
+   "x": [
+    160,
+    110,
+    80,
+    65,
+    55
+   ],
+   "results": [
+    {
+     "trazo": 18,
+     "zxing": 15,
+     "jsqr": 13,
+     "opencv": 13,
+     "qr": 15,
+     "wrong": 0,
+     "ms": 173,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 13,
+     "jsqr": 12,
+     "opencv": 14,
+     "qr": 15,
+     "wrong": 0,
+     "ms": 126,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 13,
+     "jsqr": 11,
+     "opencv": 8,
+     "qr": 14,
+     "wrong": 0,
+     "ms": 81,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 18,
+     "zxing": 9,
+     "jsqr": 6,
+     "opencv": 1,
+     "qr": 10,
+     "wrong": 0,
+     "ms": 58,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 17,
+     "zxing": 5,
+     "jsqr": 4,
+     "opencv": 0,
+     "qr": 7,
+     "wrong": 0,
+     "ms": 40,
+     "failed": [
+      4
+     ],
+     "crashes": 0
+    }
+   ]
+  },
+  "smallHand": {
+   "name": "A mano con error de 0,4 mm (mm por lado)",
+   "x": [
+    60,
+    50,
+    40,
+    30,
+    20
+   ],
+   "results": [
+    {
+     "trazo": 18,
+     "zxing": 9,
+     "jsqr": 2,
+     "opencv": 5,
+     "qr": 9,
+     "wrong": 0,
+     "ms": 122,
+     "failed": [],
+     "crashes": 0
+    },
+    {
+     "trazo": 16,
+     "zxing": 7,
+     "jsqr": 3,
+     "opencv": 1,
+     "qr": 9,
+     "wrong": 0,
+     "ms": 133,
+     "failed": [
+      1,
+      10
+     ],
+     "crashes": 0
+    },
+    {
+     "trazo": 9,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 1503,
+     "failed": [
+      1,
+      2,
+      4,
+      5,
+      7,
+      8,
+      10,
+      13,
+      16
+     ],
+     "crashes": 0
+    },
+    {
+     "trazo": 0,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 1505,
+     "failed": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "crashes": 0
+    },
+    {
+     "trazo": 0,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 1537,
+     "failed": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+     ],
+     "crashes": 0
+    }
+   ]
+  }
+ }
+}

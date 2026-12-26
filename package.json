@@ -1,0 +1,32 @@
+{
+  "name": "trazo-code",
+  "version": "0.1.0",
+  "description": "Trazo: an open 2D code made of pen strokes. Every mark is both data and alignment, so it survives bending and can be drawn by hand.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "exports": "./src/trazo.js",
+  "files": [
+    "src",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "bench": "node bench/run.js",
+    "web": "node tools/build-web.js",
+    "deploy": "node tools/build-web.js && wrangler deploy"
+  },
+  "devDependencies": {
+    "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4",
+    "wrangler": "^4.177.0",
+    "zxing-wasm": "^3.1.9"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/julio004/trazo.git"
+  },
+  "homepage": "https://github.com/julio004/trazo#readme"
+}

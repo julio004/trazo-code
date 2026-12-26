@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Trazo: código dibujable</title>
+<meta name="claude:search" content="Generador y lector de Trazo, un código visual abierto hecho de trazos de lápiz, alternativa al código QR. La persona escribe un texto o enlace y obtiene el código, lo escanea con la cámara o una foto, lo dibuja con el dedo y compara su resistencia a la deformación con la de un QR. Página azul bolígrafo sobre papel cuadriculado. Trazo code generator, scanner, barcode reader, QR alternative.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1130);--ink:light-dark(#141a3c,#eceffd);--field:light-dark(#2438c9,#1a2996);--soft:light-dark(#e9edff,#182052);--line:light-dark(#c3ccf7,#2f3b86);--mark:#ffe14d;--quiet:light-dark(#4a5280,#aab4e8);--act:light-dark(#2438c9,#9fb0ff);--bad:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(16px,calc((100vw - 1180px)/2))}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,5vw,50px);line-height:1.05;font-weight:800}
+h2{font-size:clamp(28px,3.6vw,38px);line-height:1.1;font-weight:800}
+h3{font-size:19px;line-height:1.25}
+p{max-width:66ch}
+.top{background:var(--field);color:#fff;padding-block:22px clamp(24px,3vw,40px)}
+.head{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.head p{margin-top:4px}
+nav{display:flex;gap:6px}
+button,.file,select,textarea,input{font:inherit;color:inherit}
+nav button{border:0;background:none;color:#fff;min-height:44px;padding:0 16px;border-radius:8px;font-weight:600;cursor:pointer}
+nav button[aria-selected=true]{background:#fff;color:#1b2ba6}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--bg);color:var(--ink);border-radius:14px;overflow:hidden}
+.form{padding:clamp(18px,2.4vw,30px);display:grid;gap:16px;align-content:start}
+.paper{background:#fff linear-gradient(#dfe5ff 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(#dfe5ff 1px,transparent 1px),linear-gradient(90deg,#dfe5ff 1px,transparent 1px);color:#141a3c;display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;min-height:min(62vh,500px);position:relative}
+label{display:grid;gap:6px;font-weight:600}
+label small,.note{font-weight:400;font-size:15px;color:var(--quiet)}
+.paper .note{color:#4a5280;background:#fff;padding:2px 8px;border-radius:6px;text-align:center}
+textarea,select{width:100%;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:17px}
+select{min-height:46px}
+textarea{resize:vertical;min-height:88px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.btn,.file{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:8px;border:1.5px solid var(--act);background:none;color:var(--act);font-weight:600;cursor:pointer}
+.btn.main,.file.main{background:var(--field);border-color:var(--field);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+:focus-visible,.file:focus-within{outline:3px solid var(--mark);outline-offset:2px;box-shadow:0 0 0 2px #141a3c}
+#art svg{display:block;width:min(100%,400px);height:auto;max-height:54vh;margin:auto}
+#art{width:min(100%,400px)}
+.result{border-radius:10px;background:var(--soft);padding:14px 16px;overflow-wrap:anywhere}
+.result b{display:block;font-size:20px;line-height:1.3}
+.result a{color:var(--act);font-weight:600}
+#stage{position:relative;width:100%;max-width:460px}
+#stage video,#stage canvas{display:block;width:100%;border-radius:10px}
+#stage canvas.over{position:absolute;inset:0;height:100%}
+#pad{width:min(100%,430px);aspect-ratio:1;touch-action:none;background:#fff;border-radius:6px;cursor:crosshair}
+.lab{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:24px;align-items:center}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+figure{margin:0}
+figure canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:#fff}
+figcaption{margin-top:8px;font-weight:600}
+figcaption span{display:block;font-weight:400}
+.no{color:var(--bad)}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--act)}
+.sliders{display:grid;gap:10px}
+.sliders label{gap:0}
+.soft{background:var(--soft)}
+.bars{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px 44px;margin-top:26px}
+.bar{display:grid;grid-template-columns:54px minmax(0,1fr) 64px;gap:10px;align-items:center;margin-top:6px}
+.bar i{display:block;height:20px;border-radius:3px;background:var(--line);min-width:2px}
+.bar.t i{background:var(--act)}
+.bar span:last-child{text-align:end;font-variant-numeric:tabular-nums;font-weight:600}
+.blue{background:var(--field);color:#fff}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px;max-width:640px}
+.keys svg{width:100%;max-width:110px;display:block}
+.keys b{display:block;margin-top:4px;font-size:22px;font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 44px;margin-top:28px}
+.facts h3{margin-bottom:4px}
+mark{background:var(--mark);color:#141a3c;padding:0 5px;border-radius:3px}
+@media(max-width:760px){.tool,.lab{grid-template-columns:minmax(0,1fr)}.paper{min-height:0;padding:16px;order:-1}#v-crear .paper{min-height:330px}nav{width:100%}nav button{flex:1;padding:0 6px}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="head">
+    <div><h1>Trazo</h1><p>Un código abierto que se imprime, se dobla o se dibuja con un lápiz.</p></div>
+    <nav role="tablist" aria-label="Herramientas">
+      <button role="tab" id="t-crear" aria-controls="v-crear">Crear</button>
+      <button role="tab" id="t-escanear" aria-controls="v-escanear">Escanear</button>
+      <button role="tab" id="t-dibujar" aria-controls="v-dibujar">Dibujar</button>
+    </nav>
+  </div>
+
+  <section class="tool" id="v-crear" role="tabpanel" aria-labelledby="t-crear">
+    <div class="form">
+      <label for="text">Texto o enlace<textarea id="text" rows="3" spellcheck="false">https://example.org</textarea></label>
+      <div class="two">
+        <label for="level">Resistencia<select id="level"><option value="L">Ligera</option><option value="M">Media</option><option value="H" selected>Alta, para dibujar</option><option value="X">Extrema</option></select></label>
+        <label for="shape">Forma<select id="shape"><option value="">Cuadrado</option><option value="6">Tira de 6 filas</option><option value="4">Tira de 4 filas</option></select></label>
+      </div>
+      <div class="result" id="info" role="status"></div>
+      <div class="row">
+        <button class="btn main" id="toDraw">Dibujarlo a mano</button>
+        <button class="btn" id="copy">Copiar SVG</button>
+        <button class="btn" id="save" hidden>Descargar PNG</button>
+      </div>
+    </div>
+    <div class="paper"><div id="art"></div></div>
+  </section>
+
+  <section class="tool" id="v-escanear" role="tabpanel" aria-labelledby="t-escanear" hidden>
+    <div class="form">
+      <p>Apunta a un código Trazo impreso, en pantalla o dibujado. Puede estar girado, doblado o en parte tapado.</p>
+      <div class="row">
+        <button class="btn main" id="cam">Abrir cámara</button>
+        <label class="file" for="photo">Usar una foto<input type="file" id="photo" accept="image/*"></label>
+      </div>
+      <div class="result" id="scan" role="status">Todavía no hay lectura.</div>
+      <p class="note">La imagen se analiza en tu dispositivo y no se envía a ningún sitio. La cámara solo lee códigos Trazo, no QR.</p>
+    </div>
+    <div class="paper"><div id="stage"><video id="video" playsinline muted hidden></video><canvas id="still" width="460" height="460"></canvas><canvas id="over" class="over"></canvas></div></div>
+  </section>
+
+  <section class="tool" id="v-dibujar" role="tabpanel" aria-labelledby="t-dibujar" hidden>
+    <div class="form">
+      <p>Repasa la guía con el dedo o el ratón, un trazo por casilla. No hace falta pulso firme ni terminar: se lee en cuanto hay suficiente.</p>
+      <div class="result" id="drawn" role="status"></div>
+      <div class="row">
+        <button class="btn main" id="auto">Dibujar con mal pulso</button>
+        <button class="btn" id="undo">Deshacer</button>
+        <button class="btn" id="clear">Borrar</button>
+      </div>
+      <label for="ghost" style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="ghost" checked style="width:22px;height:22px"> Mostrar guía</label>
+      <p class="note">En papel: cuadrícula de 5 mm o más, trazos de dos tercios de la casilla y sin tocarse. El marco es opcional.</p>
+    </div>
+    <div class="paper"><canvas id="pad" width="860" height="860" aria-label="Lienzo para dibujar el código"></canvas></div>
+  </section>
+</header>
+
+<section class="band" id="deformar">
+  <h2>Defórmalo y mira cuál aguanta</h2>
+  <p>El mismo texto, del mismo tamaño y con el mismo daño. Los dos lectores están leyendo de verdad estas imágenes.</p>
+  <div class="lab">
+    <div class="sliders">
+      <label for="wave">Ondas<input type="range" id="wave" min="0" max="100" value="45"></label>
+      <label for="tilt">Inclinación<input type="range" id="tilt" min="0" max="100" value="20"></label>
+      <label for="stain">Mancha<input type="range" id="stain" min="0" max="100" value="25"></label>
+      <label for="blur">Desenfoque<input type="range" id="blur" min="0" max="100" value="10"></label>
+    </div>
+    <div class="pair">
+      <figure><canvas id="labT" width="360" height="360"></canvas><figcaption>Trazo<span id="readT" role="status"></span></figcaption></figure>
+      <figure><canvas id="labQ" width="360" height="360"></canvas><figcaption>QR, nivel H<span id="readQ" role="status"></span></figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="pruebas">
+  <h2 id="finding"></h2>
+  <p id="method"></p>
+  <div class="bars" id="bars"></div>
+</section>
+
+<section class="band blue" id="formato">
+  <h2>Cuatro direcciones, dos bits por trazo</h2>
+  <div class="keys" id="keys"></div>
+  <div class="facts">
+    <div><h3>Cada trazo guía al lector</h3><p>El lector salta de trazo en trazo y sigue la superficie aunque esté curvada. El QR depende de tres esquinas y de que el papel esté casi plano.</p></div>
+    <div><h3>Corrige errores casi al límite</h3><p>Usa un código polar, la familia que protege los canales de control de 5G, y aprovecha cuán claro se ve cada trazo.</p></div>
+    <div><h3>No es secreto</h3><p>Una persona no puede leerlo a ojo, pero cualquiera con este lector sí. No guardes contraseñas a la vista.</p></div>
+    <div><h3>Caben de 140 a 500 caracteres</h3><p>Depende de la resistencia elegida. Es mucho menos que en un QR grande, que llega a miles. Trazo está pensado para enlaces, etiquetas y notas cortas.</p></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

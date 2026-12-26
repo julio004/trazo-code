@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Trazo: leer y crear códigos</title>
+<meta name="description" content="Lee códigos Trazo y QR con la cámara o desde una imagen, y crea códigos que se imprimen o se dibujan a mano. Funciona sin conexión.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2438c9">
+<meta name="apple-mobile-web-app-title" content="Trazo">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Trazo</h1>
+  <button id="install" class="pill" hidden>Instalar</button>
+  <button id="update" class="pill" hidden>Actualizar</button>
+</header>
+
+<main>
+  <section id="v-leer" class="view split">
+    <div class="finder" id="finder">
+      <video id="video" playsinline muted hidden></video>
+      <canvas id="over" aria-hidden="true"></canvas>
+      <div class="idle" id="idle">
+        <svg id="idleArt" viewBox="0 0 5 5" aria-hidden="true"></svg>
+        <button class="btn main" id="camera">Abrir cámara</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="row">
+        <label class="btn file" for="images">Elegir imágenes<input type="file" id="images" accept="image/*" multiple></label>
+        <button class="btn" id="torch" aria-pressed="false" hidden>Linterna</button>
+        <button class="btn" id="stop" hidden>Cerrar cámara</button>
+      </div>
+      <p id="status" role="status">Lee códigos Trazo y QR. Puedes usar la cámara, o elegir una o varias imágenes guardadas.</p>
+      <p class="note">Las imágenes se analizan en tu dispositivo. No se envían a ningún sitio.</p>
+    </div>
+  </section>
+
+  <section id="v-crear" class="view split" hidden>
+    <div class="sheetpaper"><div id="art"></div></div>
+    <div class="side">
+      <fieldset class="seg" id="kinds">
+        <legend class="sr">Tipo de contenido</legend>
+        <label><input type="radio" name="kind" value="text" checked><span>Texto o enlace</span></label>
+        <label><input type="radio" name="kind" value="wifi"><span>WiFi</span></label>
+        <label><input type="radio" name="kind" value="tel"><span>Teléfono</span></label>
+      </fieldset>
+      <div data-kind="text"><label for="text">Texto o enlace</label><textarea id="text" rows="3" autocapitalize="none" spellcheck="false">https://example.org</textarea></div>
+      <div data-kind="wifi" hidden class="two">
+        <div><label for="ssid">Nombre de la red</label><input id="ssid" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+        <div><label for="pass">Contraseña</label><input id="pass" autocapitalize="none" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <div data-kind="tel" hidden><label for="tel">Número con prefijo de país</label><input id="tel" type="tel" autocomplete="off" placeholder="+52 55 5555 0100"></div>
+      <div class="two">
+        <div><label for="level">Resistencia</label><select id="level"><option value="L">Ligera</option><option value="M" selected>Media, impreso</option><option value="H">Alta, a mano</option><option value="X">Extrema</option></select></div>
+        <div><label for="shape">Forma</label><select id="shape"><option value="">Cuadrado</option><option value="6">Tira de 6 filas</option><option value="4">Tira de 4 filas</option></select></div>
+      </div>
+      <div class="lock">
+        <label class="check"><input type="checkbox" id="lock"> Proteger con contraseña</label>
+        <div id="lockBox" hidden>
+          <label for="secret">Contraseña para abrir el código</label>
+          <div class="join"><input id="secret" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="secretHint"><button class="btn" id="suggest" type="button">Sugerir</button></div>
+          <p class="note" id="secretHint"></p>
+        </div>
+      </div>
+      <p id="info" role="status"></p>
+      <div class="row" id="makeActions">
+        <button class="btn main" id="share">Compartir</button>
+        <button class="btn" id="png">Descargar PNG</button>
+        <button class="btn" id="svg">Descargar SVG</button>
+        <button class="btn" id="byHand">Copiar a mano</button>
+        <button class="btn" id="keep">Guardar</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-guardados" class="view" hidden>
+    <div class="listhead"><h2>Guardados</h2><button class="btn" id="wipe" hidden>Borrar todo</button></div>
+    <p id="empty">Aquí aparece lo que leas y lo que guardes al crear. Solo se guarda en este dispositivo.</p>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<nav aria-label="Secciones">
+  <button id="t-leer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>Leer</button>
+  <button id="t-crear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18zM14 7l3 3"/></svg>Crear</button>
+  <button id="t-guardados"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>Guardados</button>
+</nav>
+
+<dialog id="result" aria-labelledby="rKind">
+  <p id="rKind" class="note"></p>
+  <p id="rText" class="big"></p>
+  <dl id="rFields"></dl>
+  <p id="rWarn" class="note"></p>
+  <div class="row" id="rActions"></div>
+  <button class="btn wide" id="rClose">Cerrar</button>
+</dialog>
+
+<dialog id="unlock" aria-labelledby="uTitle">
+  <form id="uForm">
+    <p id="uTitle" class="big">Este código tiene contraseña</p>
+    <div><label for="uPass">Contraseña</label><input id="uPass" type="password" autocomplete="off" autocapitalize="none"></div>
+    <label class="check"><input type="checkbox" id="uShow"> Mostrar contraseña</label>
+    <p id="uStatus" class="note" role="status"></p>
+    <div class="row"><button class="btn main" id="uOpen">Abrir</button><button class="btn" type="button" id="uCode">Ver el código</button><button class="btn" type="button" id="uClose">Cerrar</button></div>
+  </form>
+</dialog>
+
+<dialog id="guide" class="full" aria-labelledby="gTitle">
+  <h2 id="gTitle"></h2>
+  <p class="note">Un trazo por casilla, centrado y sin tocar al vecino. Casillas de 5 mm o más.</p>
+  <div id="gRow"></div>
+  <div id="gAll"></div>
+  <div class="row"><button class="btn" id="gPrev">Fila anterior</button><button class="btn main" id="gNext">Fila siguiente</button><button class="btn" id="gClose">Salir</button></div>
+</dialog>
+
+<dialog id="ask" aria-labelledby="askText">
+  <p id="askText" class="big">¿Borrar todos los códigos guardados en este dispositivo? No se pueden recuperar.</p>
+  <div class="row"><button class="btn danger" id="askYes">Borrar todo</button><button class="btn" id="askNo">Cancelar</button></div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+{
+ "seed": 77,
+ "trials": 30,
+ "scenarios": {
+  "size": {
+   "name": "Tamaño en la foto (px por lado)",
+   "x": [
+    110,
+    80,
+    65,
+    55,
+    45
+   ],
+   "results": [
+    {
+     "trazo": 30,
+     "zxing": 30,
+     "jsqr": 30,
+     "opencv": 30,
+     "qr": 30,
+     "wrong": 0,
+     "ms": 137,
+     "failed": []
+    },
+    {
+     "trazo": 30,
+     "zxing": 30,
+     "jsqr": 30,
+     "opencv": 30,
+     "qr": 30,
+     "wrong": 0,
+     "ms": 104,
+     "failed": []
+    },
+    {
+     "trazo": 30,
+     "zxing": 30,
+     "jsqr": 30,
+     "opencv": 29,
+     "qr": 30,
+     "wrong": 0,
+     "ms": 81,
+     "failed": []
+    },
+    {
+     "trazo": 30,
+     "zxing": 29,
+     "jsqr": 25,
+     "opencv": 18,
+     "qr": 30,
+     "wrong": 0,
+     "ms": 59,
+     "failed": []
+    },
+    {
+     "trazo": 23,
+     "zxing": 10,
+     "jsqr": 2,
+     "opencv": 0,
+     "qr": 10,
+     "wrong": 0,
+     "ms": 732,
+     "failed": [
+      4,
+      7,
+      10,
+      13,
+      16,
+      22,
+      28
+     ]
+    }
+   ]
+  },
+  "tilt": {
+   "name": "Inclinación (grados)",
+   "x": [
+    30,
+    45,
+    60,
+    68,
+    75
+   ],
+   "results": [
+    {
+     "trazo": 30,
+     "zxing": 30,
+     "jsqr": 30,
+     "opencv": 30,
+     "qr": 30,
+     "wrong": 0,
+     "ms": 294,
+     "failed": []
+    },
+    {
+     "trazo": 30,
+     "zxing": 30,
+     "jsqr": 30,
+     "opencv": 30,
+     "qr": 30,
+     "wrong": 0,
+     "ms": 316,
+     "failed": []
+    },
+    {
+     "trazo": 30,
+     "zxing": 22,
+     "jsqr": 16,
+     "opencv": 8,
+     "qr": 23,
+     "wrong": 0,
+     "ms": 317,
+     "failed": []
+    },
+    {
+     "trazo": 27,
+     "zxing": 15,
+     "jsqr": 16,
+     "opencv": 10,
+     "qr": 19,
+     "wrong": 0,
+     "ms": 325,
+     "failed": [
+      2,
+      16,
+      23
+     ]
+    },
+    {
+     "trazo": 16,
+     "zxing": 3,
+     "jsqr": 10,
+     "opencv": 0,
+     "qr": 11,
+     "wrong": 0,
+     "ms": 1445,
+     "failed": [
+      1,
+      5,
+      8,
+      9,
+      10,
+      13,
+      14,
+      16,
+      17,
+      20,
+      22,
+      23,
+      28,
+      29
+     ]
+    }
+   ]
+  },
+  "bend": {
+   "name": "Curvado en cilindro (grados a cada lado)",
+   "x": [
+    30,
+    50,
+    65,
+    75,
+    82
+   ],
+   "results": [
+    {
+     "trazo": 30,
+     "zxing": 30,
+     "jsqr": 30,
+     "opencv": 25,
+     "qr": 30,
+     "wrong": 0,
+     "ms": 261,
+     "failed": []
+    },
+    {
+     "trazo": 30,
+     "zxing": 3,
+     "jsqr": 5,
+     "opencv": 0,
+     "qr": 6,
+     "wrong": 0,
+     "ms": 271,
+     "failed": []
+    },
+    {
+     "trazo": 30,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 266,
+     "failed": []
+    },
+    {
+     "trazo": 30,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 304,
+     "failed": []
+    },
+    {
+     "trazo": 30,
+     "zxing": 0,
+     "jsqr": 0,
+     "opencv": 0,
+     "qr": 0,
+     "wrong": 0,
+     "ms": 363,
+     "failed": []
+    }
+   ]
+  }
+ }
+}

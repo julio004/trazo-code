@@ -1,0 +1,7 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "trazo",
+  "compatibility_date": "2026-12-18",
+  // Static app only: no Worker script, no database, nothing stored on the server.
+  "assets": { "directory": "./dist" }
+}

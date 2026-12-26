@@ -1,0 +1,102 @@
+# Trazo
+
+Un código visual 2D abierto, hecho de trazos de lápiz. Se imprime como un QR, se lee doblado o manchado, y se puede dibujar a mano.
+
+*Trazo is an open 2D code made of pen strokes. Every mark is both data and alignment, so it survives bending and stains and can be drawn by hand. The specification is in Spanish; code comments are in English.*
+
+![Las mismas fotos simuladas de Trazo y QR, impresos y a mano](docs/figuras/comparacion.png)
+
+*Filas: Trazo impreso, QR impreso, Trazo a mano, QR a mano. Columnas: normal, inclinado, cilindro, arrugado, tela, mancha.*
+
+**Estado: borrador 0.1.** Probado con fotos simuladas, todavía no con fotos reales. El formato puede cambiar.
+
+## App
+
+La app de `web/` lee códigos Trazo y QR con la cámara o desde imágenes guardadas, y crea códigos Trazo, con contraseña si se quiere. Se instala desde el navegador y funciona sin conexión. Las imágenes y los códigos guardados no salen del dispositivo.
+
+- `npm install` y `npm run web` arman `dist/`, que sirve en cualquier alojamiento estático con HTTPS. `npm run deploy` lo sube a Cloudflare.
+- Para publicarla en tu cuenta, cambia `name` en `wrangler.jsonc`. Si tienes varias cuentas, pon `CLOUDFLARE_ACCOUNT_ID=…` en un archivo `.env`.
+- Para probarla con un celular: `node tools/build-sheet.js https://tu-direccion hoja.png` crea una hoja con un QR que abre tu app y un Trazo para leer.
+
+## Resultados
+
+1350 fotos simuladas por cada código, con la misma área impresa, el mismo daño y la misma cámara. Cada fila promedia cinco grados de dificultad, de leve a extrema.
+
+| Prueba | Trazo | QR |
+|---|---|---|
+| Curvado en un cilindro | 100 % | 24 % |
+| Tela ondulada | 80 % | 0 % |
+| Papel arrugado | 85 % | 11 % |
+| Todo junto | 85 % | 12 % |
+| Mancha encima | 96 % | 47 % |
+| Dibujado a mano | 41 % | 21 % |
+| Desenfoque | 85 % | 66 % |
+| Inclinación | 89 % | 75 % |
+| Muy pequeño en la foto | 95 % | 87 % |
+| **Media** | **84 %** | **38 %** |
+
+Cómo se midió:
+
+- El QR cuenta como leído si acierta **cualquiera** de tres lectores (ZXing-C++, jsQR, OpenCV) en **cualquiera** de dos niveles (M o H). Trazo usó un solo nivel, H, y su lector.
+- Las fotos finales usan una semilla distinta de la que sirvió para ajustar el lector. Los textos y el simulador son los mismos.
+- A mano, con un error de 0,5 mm por punta en un cuadrado de 6 cm: Trazo 87 %, QR 20 %. Con 0,7 mm Trazo baja a 17 %, y con 0,9 mm ninguno se lee.
+- Pequeño y deformado a la vez (18 fotos por caso, curvado, arrugado, ondulado o manchado): con 65 px por lado Trazo se lee entre el 94 % y el 100 % de las veces, y con 55 px entre el 61 % y el 100 %. El QR a 65 px: 0 % curvado, arrugado u ondulado y 56 % manchado.
+- Dibujado pequeño aguanta peor, porque el error de la mano no se encoge. Con 0,4 mm de error: 6 cm 100 %, 5 cm 89 %, 4 cm 50 %, 3 cm 0 %.
+- Lecturas falsas: ninguna en 500 imágenes trampa (mallas de trazos al azar, texto y rayados).
+
+Los datos por grado están en `docs/data/`.
+
+## Límites
+
+- **Ninguna cámara lo lee de fábrica.** Hace falta esta app o una que incluya el lector. Es la gran ventaja del QR.
+- **Caben de 140 a 500 caracteres** según el nivel. Un QR grande admite miles.
+- **No es secreto.** No se lee a simple vista, pero cualquiera con un lector puede leerlo. Para que sea secreto, usa la contraseña opcional: `seal(texto, contraseña)` y `unseal(leido.sealed, contraseña)`, con AES-256-GCM. Añade unos 130 trazos en nivel M, y resiste solo lo que resista la contraseña.
+- **El simulador no es el mundo real.** Faltan reflejos, compresión de cámara, bolígrafos que fallan y manos de verdad.
+
+## Usarlo
+
+```js
+import { encode, toSVG, read } from './src/trazo.js';
+
+const symbol = encode('https://example.org', { level: 'H' }); // L, M, H o X
+const svg = toSVG(symbol);
+
+const hit = read(imageData); // ImageData de un canvas o de la cámara
+if (hit) console.log(hit.text);
+```
+
+Sin dependencias. El laboratorio necesita un servidor web, porque usa módulos:
+
+```sh
+python -m http.server 8000
+```
+
+## Contenido
+
+| Ruta | Qué es |
+|---|---|
+| `docs/ESPECIFICACION.md` | El estándar completo |
+| `docs/vectores.json`, `docs/vectores-clave.json` | 21 vectores de prueba, y 3 con contraseña |
+| `docs/MERCADO.md` | Qué existe ya y en qué se distingue Trazo |
+| `src/` | Codificador, lector y dibujo en JavaScript |
+| `python/trazo.py` | Segunda implementación, escrita solo a partir de la especificación. No lee fotos |
+| `web/` | App instalable para leer y crear |
+| `index.html`, `app.js` | Laboratorio: dibujar, deformar y comparar con QR |
+| `bench/` | Simulador y comparación con QR |
+
+```sh
+npm install      # solo para pruebas y comparación
+npm test
+node bench/run.js --trials 30 --seed 77
+python python/trazo.py   # los vectores con contraseña necesitan `cryptography`
+```
+
+La comparación necesita además Python con `opencv-python`, y toma la fuente Arial de Windows.
+
+## Colaborar
+
+Lo que más ayuda ahora son fotos reales que no se lean: abre un issue con la imagen y el texto que contiene. Si cambias el formato, actualiza también la especificación, los vectores y la versión en Python.
+
+## Licencia
+
+Código: Apache 2.0, que incluye concesión de patentes de quienes contribuyan. Especificación y documentos (`docs/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). La app publicada incluye jsQR (Apache 2.0) y la fuente Atkinson Hyperlegible Next (OFL 1.1). "QR Code" es marca registrada de DENSO WAVE INCORPORATED.
