@@ -14,7 +14,7 @@ An open 2D code made of pen strokes. It prints like a QR, is designed to be read
 
 *Rows: printed Trazo, printed QR, hand-drawn Trazo, hand-drawn QR. Columns: plain, tilted, cylinder, crumpled, cloth, stain.*
 
-**Status: draft 0.1.** Tested with simulated photos, not yet with real ones. The format may change.
+**Status: draft 0.1.** It reads printed and hand-drawn codes with real phones, on paper and on skin, in the author's own tries. The figures below are from simulated photos: a measured test with real phones is still missing. The format may change.
 
 The [specification](docs/SPECIFICATION.md) and the [market study](docs/MARKET.md) are in English and Spanish. The site, the app and the lab page are in English, or in Spanish if the browser is; a button switches.
 
@@ -91,7 +91,7 @@ node bench/tattoo.js --seed 6 --calm   # arm held still, the best case for QR
 ## Use it
 
 ```js
-// npm install github:julio004/trazo-code
+// npm install trazo-code
 import { encode, toSVG, read } from 'trazo-code';
 
 const symbol = encode('https://example.org', { level: 'H' }); // L, M, H or X
@@ -101,11 +101,21 @@ const hit = read(imageData); // ImageData from a canvas or the camera
 if (hit) console.log(hit.text);
 ```
 
-No dependencies. The lab page needs a web server, because it uses modules:
+No dependencies, and types for TypeScript are included. The lab page needs a web server, because it uses modules:
 
 ```sh
 python -m http.server 8000
 ```
+
+## For AI assistants
+
+`trazo-code-mcp` is an [MCP](https://modelcontextprotocol.io) server that lets Claude and other assistants create and read codes on your computer. In Claude Code:
+
+```sh
+claude mcp add trazo-code -- npx -y trazo-code-mcp
+```
+
+[Other assistants, and what it can do](mcp/README.md).
 
 ## Contents
 
@@ -119,11 +129,13 @@ python -m http.server 8000
 | `web/` | Installable app to read and create codes |
 | `site/`, `tools/site.js` | Home page of trazocode.com, and the generator of its pages, `llms.txt` and sitemap |
 | `index.html`, `app.js`, `lab-es.js` | Lab: draw, deform and compare with QR |
+| `mcp/` | The server for AI assistants |
 | `bench/` | Simulator, comparison with QR and tattoo test |
 
 ```sh
 npm install      # only for tests and benchmarks
 npm test
+npm run check-packages   # installs both npm packages in an empty folder and uses them
 node bench/run.js --trials 30 --seed 77
 python python/trazo.py   # the password vectors need `cryptography`
 ```

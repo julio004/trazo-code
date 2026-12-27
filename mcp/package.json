@@ -1,0 +1,40 @@
+{
+  "name": "trazo-code-mcp",
+  "version": "0.2.0",
+  "mcpName": "io.github.julio004/trazo-code",
+  "description": "MCP server that lets AI assistants create and read Trazo Code, an open 2D code (like QR) that can be drawn by hand.",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "trazo-code",
+    "2d-barcode",
+    "barcode",
+    "qr-code-alternative",
+    "hand-drawn"
+  ],
+  "type": "module",
+  "license": "Apache-2.0",
+  "homepage": "https://trazocode.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/julio004/trazo-code.git",
+    "directory": "mcp"
+  },
+  "bugs": "https://github.com/julio004/trazo-code/issues",
+  "bin": {
+    "trazo-code-mcp": "server.js"
+  },
+  "files": [
+    "server.js"
+  ],
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.6.0",
+    "sharp": "^0.35.6",
+    "trazo-code": "^0.2.0",
+    "zod": "^4.2.0"
+  }
+}

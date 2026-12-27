@@ -85,7 +85,7 @@
       <p>[[The JavaScript library creates and reads codes with no dependencies, in the browser and in Node. A second version in Python was written only from the specification, to check that the document is enough.||La biblioteca de JavaScript crea y lee códigos sin dependencias, en el navegador y en Node. Una segunda versión en Python se escribió solo con la especificación, para comprobar que el documento basta.]]</p>
       <ul class="links"><li><a href="{{repo}}">[[Source code on GitHub||Código fuente en GitHub]]</a></li><li><a href="{{base}}[[specification/||es/especificacion/]]">[[Specification||Especificación]]</a></li><li><a href="{{repo}}/blob/main/docs/vectores.json">[[Test vectors||Vectores de prueba]]</a></li><li><a href="{{repo}}/blob/main/python/trazo.py">[[Python version||Versión en Python]]</a></li></ul>
     </div>
-    <pre tabindex="0"><code>npm install github:julio004/trazo-code
+    <pre tabindex="0"><code>npm install trazo-code
 
 import { encode, toSVG, read } from 'trazo-code';
 
@@ -98,11 +98,11 @@ if (hit) console.log(hit.text);</code></pre>
 </section>
 
 <section class="band yellow" id="status">
-  <h2>[[Draft 0.1: it needs real photos||Borrador 0.1: faltan fotos reales]]</h2>
+  <h2>[[Draft 0.1: it needs more real photos||Borrador 0.1: faltan más fotos reales]]</h2>
   <div class="road">
     <ol>
-      <li><b>[[Now: draft 0.1||Ahora: borrador 0.1]]</b> [[The app, the library and the specification work. The tests use simulated photos. The format may still change.||La app, la biblioteca y la especificación funcionan. Las pruebas usan fotos simuladas. El formato aún puede cambiar.]]</li>
-      <li><b>[[Next: the real world||Sigue: el mundo real]]</b> [[Photos of printed and drawn codes, taken with many phones, to fix what the simulator does not show.||Fotos de códigos impresos y dibujados, tomadas con muchos celulares, para corregir lo que el simulador no muestra.]]</li>
+      <li><b>[[Now: draft 0.1||Ahora: borrador 0.1]]</b> [[The app reads printed and hand-drawn codes with real phones. The figures come from simulated photos. The format may still change.||La app lee códigos impresos y dibujados a mano con celulares reales. Las cifras salen de fotos simuladas. El formato aún puede cambiar.]]</li>
+      <li><b>[[Next: measured in the real world||Sigue: medirlo en el mundo real]]</b> [[Photos of printed and drawn codes, taken with many phones, to fix what the simulator does not show.||Fotos de códigos impresos y dibujados, tomadas con muchos celulares, para corregir lo que el simulador no muestra.]]</li>
       <li><b>[[Goal: version 1.0||Meta: versión 1.0]]</b> [[The format is frozen. From then on, a code that you make will stay readable.||El formato queda fijo. Desde entonces, un código que hagas se podrá seguir leyendo.]]</li>
     </ol>
     <div><p>[[Draw one, print one, stick it on something odd and take a picture. If it fails, even better: that is what we need to see.||Dibuja uno, imprime otro, pégalo en algo raro y tómale una foto. Si falla, mejor: eso es lo que necesitamos ver.]]</p><a class="go" href="{{repo}}/issues/new?template=photo.yml">[[Send a photo on GitHub||Enviar una foto en GitHub]]</a></div>

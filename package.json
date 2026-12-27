@@ -1,19 +1,53 @@
 {
   "name": "trazo-code",
-  "version": "0.1.0",
-  "description": "Trazo Code: an open 2D code made of pen strokes. Every mark is both data and alignment, so it survives bending and can be drawn by hand.",
+  "version": "0.2.0",
+  "description": "Create and read Trazo Code, an open 2D code (like QR) made of pen strokes that can be printed or drawn by hand. No dependencies.",
+  "keywords": [
+    "trazo",
+    "trazo-code",
+    "2d-code",
+    "2d-barcode",
+    "barcode",
+    "barcode-scanner",
+    "barcode-generator",
+    "qr-code",
+    "qr-code-alternative",
+    "hand-drawn",
+    "error-correction",
+    "scanner",
+    "svg"
+  ],
   "type": "module",
   "license": "Apache-2.0",
-  "exports": "./src/trazo.js",
+  "homepage": "https://trazocode.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/julio004/trazo-code.git"
+  },
+  "bugs": "https://github.com/julio004/trazo-code/issues",
+  "exports": {
+    ".": {
+      "types": "./src/trazo.d.ts",
+      "default": "./src/trazo.js"
+    }
+  },
+  "types": "./src/trazo.d.ts",
+  "sideEffects": false,
   "files": [
     "src",
-    "docs"
+    "docs/SPECIFICATION.md",
+    "docs/vectores.json",
+    "docs/vectores-clave.json"
   ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test",
     "bench": "node bench/run.js",
     "web": "node tools/build-web.js",
-    "deploy": "node tools/build-web.js && wrangler deploy"
+    "deploy": "node tools/build-web.js && wrangler deploy",
+    "check-packages": "node tools/check-packages.js"
   },
   "devDependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
@@ -24,10 +58,5 @@
     "qrcode": "^1.5.4",
     "wrangler": "^4.177.0",
     "zxing-wasm": "^3.1.9"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/julio004/trazo-code.git"
-  },
-  "homepage": "https://trazocode.com"
+  }
 }

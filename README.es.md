@@ -12,7 +12,7 @@ Un código visual 2D abierto, hecho de trazos de lápiz. Se imprime como un QR, 
 
 *Filas: Trazo impreso, QR impreso, Trazo a mano, QR a mano. Columnas: normal, inclinado, cilindro, arrugado, tela, mancha.*
 
-**Estado: borrador 0.1.** Probado con fotos simuladas, todavía no con fotos reales. El formato puede cambiar.
+**Estado: borrador 0.1.** Lee códigos impresos y dibujados a mano con teléfonos reales, en papel y en la piel, en las pruebas del autor. Las cifras de abajo son de fotos simuladas: falta una prueba medida con teléfonos reales. El formato puede cambiar.
 
 ## App
 
@@ -83,7 +83,7 @@ node bench/tattoo.js --seed 6 --calm   # brazo quieto, mejor caso para QR
 ## Usarlo
 
 ```js
-// npm install github:julio004/trazo-code
+// npm install trazo-code
 import { encode, toSVG, read } from 'trazo-code';
 
 const symbol = encode('https://example.org', { level: 'H' }); // L, M, H o X
@@ -93,11 +93,21 @@ const hit = read(imageData); // ImageData de un canvas o de la cámara
 if (hit) console.log(hit.text);
 ```
 
-Sin dependencias. El sitio, la app y el laboratorio salen en inglés, o en español si el navegador está en español; un botón cambia el idioma. El laboratorio necesita un servidor web, porque usa módulos:
+Sin dependencias, y con tipos para TypeScript. El sitio, la app y el laboratorio salen en inglés, o en español si el navegador está en español; un botón cambia el idioma. El laboratorio necesita un servidor web, porque usa módulos:
 
 ```sh
 python -m http.server 8000
 ```
+
+## Para asistentes de IA
+
+`trazo-code-mcp` es un servidor [MCP](https://modelcontextprotocol.io) con el que Claude y otros asistentes crean y leen códigos en tu computadora. En Claude Code:
+
+```sh
+claude mcp add trazo-code -- npx -y trazo-code-mcp
+```
+
+[Otros asistentes, y qué puede hacer](mcp/README.md) (en inglés).
 
 ## Contenido
 
@@ -111,6 +121,7 @@ python -m http.server 8000
 | `web/` | App instalable para leer y crear |
 | `site/`, `tools/site.js` | Portada de trazocode.com, y el generador de sus páginas, `llms.txt` y mapa del sitio |
 | `index.html`, `app.js`, `lab-es.js` | Laboratorio: dibujar, deformar y comparar con QR |
+| `mcp/` | El servidor para asistentes de IA |
 | `bench/` | Simulador, comparación con QR y prueba de tatuajes |
 
 ```sh

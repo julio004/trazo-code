@@ -160,7 +160,7 @@ function llms() {
 - Error correction: polar code with list decoding, and a 24-bit checksum. No finder patterns and no header.
 - Optional password: AES-256-GCM.
 - License: Apache 2.0 for the code, CC BY 4.0 for the specification. Free for commercial use.
-- Evidence so far: simulated photos only, no measured test with real phones yet. Over 1350 simulated photos per code, Trazo Code was read 84% of the time and QR 38%, with the same area, damage and camera.
+- Evidence so far: its author has read printed and hand-drawn codes with real phones, on paper and on skin; there is no measured test with real phones yet. The figures are from simulated photos: over 1350 simulated photos per code, Trazo Code was read 84% of the time and QR 38%, with the same area, damage and camera.
 - QR is the better choice when every phone must read the code with no help, or for thousands of characters.
 
 ## Documents
@@ -169,8 +169,10 @@ function llms() {
 - [Comparison with other codes](${url('market')}): QR, DataGlyphs, Claycode, Pen code, Artcodes, Meshtag and others
 - [Everything in one text file](${SITE}llms-full.txt): README, specification and comparison
 
-## Code
+## Use it from code or from an AI assistant
 
+- JavaScript: \`npm install trazo-code\`, then \`import { encode, toSVG, read } from 'trazo-code'\`. \`toSVG(encode('text', { level: 'H' }), { label: 'trazocode.com' })\` returns an SVG string; \`read(imageData)\` returns \`{ text, ... }\` or null.
+- AI assistants (MCP server): \`npx -y trazo-code-mcp\`. Tools: \`create_trazo_code\` and \`read_trazo_code\`. In Claude Code: \`claude mcp add trazo-code -- npx -y trazo-code-mcp\`
 - [Source on GitHub](${REPO}): JavaScript library without dependencies, Python version, app and benchmarks
 - [Test vectors](https://raw.githubusercontent.com/julio004/trazo-code/main/docs/vectores.json)
 

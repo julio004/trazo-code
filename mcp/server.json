@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.julio004/trazo-code",
+  "title": "Trazo Code",
+  "description": "Create and read Trazo Code, an open 2D code like QR that can be printed or drawn by hand.",
+  "websiteUrl": "https://trazocode.com",
+  "repository": {
+    "url": "https://github.com/julio004/trazo-code",
+    "source": "github",
+    "subfolder": "mcp"
+  },
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "trazo-code-mcp",
+      "version": "0.2.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

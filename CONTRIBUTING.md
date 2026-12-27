@@ -4,7 +4,7 @@ Thank you for helping. You can write in English or Spanish.
 
 ## Real photos
 
-This is what the project needs most. Every figure so far comes from a simulator.
+This is what the project needs most. Codes have been read with real phones, printed and drawn by hand, but every figure so far comes from a simulator.
 
 1. Create a code at [trazocode.com](https://trazocode.com/app/#crear), and print it or draw it with **Copy by hand**.
 2. Put it on something: a bottle, a shirt, a crumpled sheet, a wall in bad light.
