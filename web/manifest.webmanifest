@@ -2,8 +2,8 @@
   "id": "./",
   "name": "Trazo Code",
   "short_name": "Trazo Code",
-  "description": "Lee códigos Trazo y QR, y crea códigos que se imprimen o se dibujan a mano.",
-  "lang": "es",
+  "description": "Reads Trazo and QR codes, and creates codes to print or draw by hand.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -16,8 +16,8 @@
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Leer un código", "url": "./#leer" },
-    { "name": "Crear un código", "url": "./#crear" }
+    { "name": "Read a code", "url": "./#leer" },
+    { "name": "Create a code", "url": "./#crear" }
   ],
   "share_target": {
     "action": "./compartir",

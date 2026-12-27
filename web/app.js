@@ -1,4 +1,5 @@
 import { encode, encodeBits, seal, unseal, toSVG, strokes } from './trazo/trazo.js';
+import { lang, locale, switchLanguage, t, translatePage } from './i18n.js';
 
 // One address only: saved codes belong to it, and the camera and passwords need https.
 if (/^(www\.)?trazocode\.com$/.test(location.hostname) && location.origin !== 'https://trazocode.com') {
@@ -9,6 +10,10 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const INK = '#1b2ba6';
+
+translatePage();
+Object.assign($('lang'), lang === 'es' ? { textContent: 'EN', ariaLabel: 'Switch to English', lang: 'en' } : { textContent: 'ES', ariaLabel: 'Cambiar a español', lang: 'es' });
+$('lang').onclick = switchLanguage;
 
 // ---------------------------------------------------------------- sections
 
@@ -38,19 +43,19 @@ function parseWifi(text) {
 }
 /** What a text is and what can be done with it. Only known schemes ever become links. */
 function understand(text) {
-  if (/^wifi:/i.test(text)) { const w = parseWifi(text); if (w) return { kind: 'Red WiFi', title: w.S, wifi: w }; }
+  if (/^wifi:/i.test(text)) { const w = parseWifi(text); if (w) return { kind: t('WiFi network'), title: w.S, wifi: w }; }
   let url = null;
   try { url = new URL(text); } catch { /* plain text */ }
-  if (url && /^https?:$/.test(url.protocol)) return { kind: 'Enlace', title: text, url: url.href, host: url.hostname, secure: url.protocol === 'https:' };
-  if (url?.protocol === 'tel:') return { kind: 'Teléfono', title: text.slice(4), url: url.href, action: 'Llamar' };
-  if (url?.protocol === 'mailto:') return { kind: 'Correo', title: text.slice(7), url: url.href, action: 'Escribir correo' };
-  if (url?.protocol === 'geo:') return { kind: 'Ubicación', title: text.slice(4), url: url.href, action: 'Abrir mapa' };
-  return { kind: 'Texto', title: text };
+  if (url && /^https?:$/.test(url.protocol)) return { kind: t('Link'), title: text, url: url.href, host: url.hostname, secure: url.protocol === 'https:' };
+  if (url?.protocol === 'tel:') return { kind: t('Phone'), title: text.slice(4), url: url.href, action: t('Call') };
+  if (url?.protocol === 'mailto:') return { kind: t('Email'), title: text.slice(7), url: url.href, action: t('Write an email') };
+  if (url?.protocol === 'geo:') return { kind: t('Location'), title: text.slice(4), url: url.href, action: t('Open map') };
+  return { kind: t('Text'), title: text };
 }
 
 async function copy(text, button) {
   const before = button.textContent;
-  try { await navigator.clipboard.writeText(text); button.textContent = 'Copiado'; } catch { button.textContent = 'No se pudo copiar'; }
+  try { await navigator.clipboard.writeText(text); button.textContent = t('Copied'); } catch { button.textContent = t('Could not copy'); }
   setTimeout(() => { button.textContent = before; }, 1600);
 }
 
@@ -74,14 +79,14 @@ $('uCode').onclick = () => { const hit = locked; $('unlock').close(); showSealed
 $('uForm').onsubmit = async (e) => {
   e.preventDefault();
   const hit = locked;
-  if (!$('uPass').value) { $('uStatus').textContent = 'Escribe la contraseña.'; return; }
-  $('uOpen').disabled = true; $('uStatus').textContent = 'Abriendo…';
+  if (!$('uPass').value) { $('uStatus').textContent = t('Type the password.'); return; }
+  $('uOpen').disabled = true; $('uStatus').textContent = t('Opening…');
   let text = null, failed = false;
   try { text = await unseal(hit.sealed, $('uPass').value); } catch { failed = true; }
   if (locked !== hit) return; // closed meanwhile
   $('uOpen').disabled = false;
   if (text === null) {
-    $('uStatus').textContent = failed ? 'Este navegador no puede abrirlo. Actualízalo e inténtalo de nuevo.' : 'La contraseña no es correcta.';
+    $('uStatus').textContent = failed ? t('This browser cannot open it. Update it and try again.') : t('The password is not correct.');
     $('uPass').select();
     return;
   }
@@ -94,22 +99,22 @@ function present(hit) {
   const { text, format, size, opened } = hit;
   if (hit.sealed && !opened) { askPassword(hit); return; }
   const u = understand(text);
-  $('rKind').textContent = `${u.kind}. Código ${format}${size ? ` de ${size}` : ''}${opened ? ', abierto con contraseña' : ''}`;
+  $('rKind').textContent = t('{0}. {1} code', u.kind, format) + (size ? t(', {0}', size) : '') + (opened ? t(', opened with a password') : '');
   $('rText').textContent = u.title;
-  $('rFields').replaceChildren(...(u.wifi ? [el('dt', { textContent: 'Contraseña' }), el('dd', { textContent: u.wifi.P || 'Red abierta' })] : []));
-  $('rWarn').textContent = u.host ? `Este enlace va a ${u.host}.${u.secure ? '' : ' No es una conexión segura.'} Ábrelo solo si confías en el sitio.` : '';
+  $('rFields').replaceChildren(...(u.wifi ? [el('dt', { textContent: t('Password') }), el('dd', { textContent: u.wifi.P || t('Open network') })] : []));
+  $('rWarn').textContent = u.host ? [t('This link goes to {0}.', u.host), ...(u.secure ? [] : [t('The connection is not secure.')]), t('Open it only if you trust the site.')].join(' ') : '';
   const actions = [];
   if (u.url) {
-    const a = el('a', { className: 'btn main', href: u.url, textContent: u.action ?? 'Abrir enlace', rel: 'noopener noreferrer' });
+    const a = el('a', { className: 'btn main', href: u.url, textContent: u.action ?? t('Open link'), rel: 'noopener noreferrer' });
     if (u.host) a.target = '_blank';
     actions.push(a);
   }
-  if (u.wifi?.P) { const b = el('button', { className: 'btn main', textContent: 'Copiar contraseña' }); b.onclick = () => copy(u.wifi.P, b); actions.push(b); }
-  const c = el('button', { className: 'btn', textContent: 'Copiar todo' });
+  if (u.wifi?.P) { const b = el('button', { className: 'btn main', textContent: t('Copy password') }); b.onclick = () => copy(u.wifi.P, b); actions.push(b); }
+  const c = el('button', { className: 'btn', textContent: t('Copy all') });
   c.onclick = () => copy(text, c);
-  const t = el('button', { className: 'btn', textContent: format === 'QR' ? 'Convertir en Trazo' : 'Ver el código' });
-  t.onclick = () => { $('result').close(); if (opened) showSealed(hit); else edit(text); };
-  $('rActions').replaceChildren(...actions, c, t);
+  const again = el('button', { className: 'btn', textContent: format === 'QR' ? t('Turn into Trazo') : t('View the code') });
+  again.onclick = () => { $('result').close(); if (opened) showSealed(hit); else edit(text); };
+  $('rActions').replaceChildren(...actions, c, again);
   if (!$('result').open) $('result').showModal();
 }
 $('rClose').onclick = () => $('result').close();
@@ -130,18 +135,18 @@ function store(all) {
 function remember(item) {
   return store([{ ...item, at: Date.now() }, ...saved().filter((x) => keyOf(x) !== keyOf(item))]);
 }
-const day = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const day = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function drawList() {
   const all = saved();
   $('empty').hidden = all.length > 0;
   $('wipe').hidden = !all.length;
   $('list').replaceChildren(...all.map((item) => {
-    const u = item.sealed ? { kind: `Protegido, ${item.width} × ${item.height}`, title: 'Código con contraseña' } : understand(item.text), art = el('span'), open = el('button', { className: 'open' });
+    const u = item.sealed ? { kind: t('Protected, {0} × {1}', item.width, item.height), title: t('Code with a password') } : understand(item.text), art = el('span'), open = el('button', { className: 'open' });
     try { art.innerHTML = toSVG(item.sealed ? redraw(item) : encode(item.text, { level: 'L' }), { ink: INK, frame: false }); } catch { /* too long to draw as Trazo */ }
-    open.append(art, el('span', {}, el('b', { textContent: u.title }), el('span', { className: 'note', textContent: `${u.kind}, ${item.made ? 'creado' : 'leído'} ${day.format(item.at || 0)}` })));
+    open.append(art, el('span', {}, el('b', { textContent: u.title }), el('span', { className: 'note', textContent: t(item.made ? '{0}, created {1}' : '{0}, read {1}', u.kind, day.format(item.at || 0)) })));
     open.onclick = () => present({ ...item, format: item.format === 'QR' ? 'QR' : 'Trazo' });
-    const del = el('button', { className: 'del', innerHTML: X, ariaLabel: `Borrar ${u.title}` });
+    const del = el('button', { className: 'del', innerHTML: X, ariaLabel: t('Delete {0}', u.title) });
     del.onclick = () => { store(saved().filter((x) => keyOf(x) !== keyOf(item))); drawList(); };
     return el('li', {}, open, del);
   }));
@@ -159,7 +164,7 @@ reader.onmessage = ({ data }) => { pending.get(data.id)?.(data.hits); pending.de
 reader.onerror = () => { // could not start or crashed: release whoever is waiting
   for (const done of pending.values()) done([]);
   pending.clear();
-  $('status').textContent = 'El lector no pudo arrancar. Cierra la app y vuelve a abrirla.';
+  $('status').textContent = t('The reader could not start. Close the app and open it again.');
 };
 function analyse(image, maxTime, formats = ['QR', 'Trazo']) {
   return new Promise((done) => {
@@ -211,13 +216,13 @@ async function startCamera() {
   } catch (e) {
     if (me !== session) return;
     stopCamera();
-    $('status').textContent = e?.name === 'NotAllowedError' ? 'La cámara está bloqueada. Permítela en los ajustes del navegador, o elige una imagen.'
-      : e?.name === 'NotFoundError' ? 'Este dispositivo no tiene cámara. Elige una imagen.' : 'No se pudo abrir la cámara. Cierra otras apps que la usen, o elige una imagen.';
+    $('status').textContent = e?.name === 'NotAllowedError' ? t('The camera is blocked. Allow it in the browser settings, or choose a picture.')
+      : e?.name === 'NotFoundError' ? t('This device has no camera. Choose a picture.') : t('The camera could not be opened. Close other apps that use it, or choose a picture.');
     return;
   }
   v.hidden = false; $('idle').hidden = true; $('stop').hidden = false;
   $('torch').hidden = !stream.getVideoTracks()[0].getCapabilities?.().torch;
-  $('status').textContent = 'Encuadra el código. Acércate hasta que los trazos se vean separados.';
+  $('status').textContent = t('Frame the code. Move closer until the strokes look separate.');
   watch(me);
 }
 async function watch(me) {
@@ -242,7 +247,7 @@ async function watch(me) {
   }
 }
 $('camera').onclick = startCamera;
-$('stop').onclick = () => { stopCamera(); $('status').textContent = 'Cámara cerrada.'; };
+$('stop').onclick = () => { stopCamera(); $('status').textContent = t('Camera closed.'); };
 $('torch').onclick = async () => {
   const on = $('torch').getAttribute('aria-pressed') !== 'true';
   try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] }); $('torch').setAttribute('aria-pressed', on); } catch { $('torch').hidden = true; }
@@ -260,7 +265,7 @@ async function readFiles(files) {
   const found = [];
   let broken = 0;
   for (const [i, file] of files.entries()) {
-    $('status').textContent = files.length > 1 ? `Leyendo imagen ${i + 1} de ${files.length}…` : 'Leyendo…';
+    $('status').textContent = files.length > 1 ? t('Reading picture {0} of {1}…', i + 1, files.length) : t('Reading…');
     let bmp;
     try { bmp = await createImageBitmap(file); } catch { broken++; continue; }
     const hits = await analyse(grab(bmp, 0, 0, bmp.width, bmp.height, 1600), 4000);
@@ -269,13 +274,13 @@ async function readFiles(files) {
   }
   for (const h of [...found].reverse()) remember({ ...forStorage(h), format: h.format });
   if (!found.length) {
-    $('status').textContent = broken === files.length ? 'No se pudo abrir. Prueba con una imagen JPG o PNG.'
-      : 'No encontré ningún código. Prueba con una foto más cercana, enfocada y sin reflejos.';
+    $('status').textContent = broken === files.length ? t('It could not be opened. Try a JPG or PNG picture.')
+      : t('No code found. Try a closer photo, in focus and without glare.');
   } else if (found.length === 1) {
-    $('status').textContent = found[0].sealed ? 'Código con contraseña leído.' : 'Código leído y guardado.';
+    $('status').textContent = found[0].sealed ? t('Code with a password read.') : t('Code read and saved.');
     present(found[0]);
   } else {
-    $('status').textContent = `${found.length} códigos leídos.`;
+    $('status').textContent = t('{0} codes read.', found.length);
     $('t-guardados').click();
   }
 }
@@ -291,7 +296,7 @@ let symbol = null, content = '', sealing = 0;
 const READER = 'trazocode.com';
 $('readerUrl').textContent = $('gUrl').textContent = READER;
 const sheet = (o) => toSVG(symbol, { ...o, label: $('where').checked ? READER : '' });
-const NAMES = { L: 'ligera', M: 'media', H: 'alta', X: 'extrema' };
+const NAMES = { L: t('low'), M: t('medium'), H: t('high'), X: t('extreme') };
 const kindNow = () => document.querySelector('input[name=kind]:checked').value;
 function compose() {
   const k = kindNow();
@@ -302,10 +307,10 @@ function compose() {
   if (k === 'tel') { const n = $('tel').value.replace(/[^\d+]/g, ''); return n && `tel:${n}`; }
   return $('text').value.trim();
 }
-const FULL = 'No cabe. Acorta el texto, baja la resistencia o elige la forma cuadrada.';
+const FULL = t('It does not fit. Shorten the text, lower the resistance or choose the square shape.');
 function hint() {
   const n = [...$('secret').value].length;
-  $('secretHint').textContent = `${n && n < 12 ? 'Es corta y se podría adivinar: usa 12 caracteres o más. ' : ''}Envíala por otro medio. Si se pierde, el código no se puede abrir.`;
+  $('secretHint').textContent = (n && n < 12 ? t('It is short and could be guessed: use 12 characters or more.') + ' ' : '') + t('Send it some other way. If it is lost, the code cannot be opened.');
 }
 function make() {
   clearTimeout(sealing);
@@ -314,10 +319,10 @@ function make() {
   for (const d of document.querySelectorAll('[data-kind]')) d.hidden = d.dataset.kind !== kindNow();
   content = compose();
   symbol = null;
-  if (!content) $('info').textContent = 'Escribe algo para crear el código.';
+  if (!content) $('info').textContent = t('Type something to create the code.');
   else if ($('lock').checked) {
-    if (!$('secret').value) $('info').textContent = 'Escribe una contraseña o toca Sugerir.';
-    else { $('info').textContent = 'Cifrando…'; const mine = sealing = setTimeout(() => protect(() => mine === sealing), 350); }
+    if (!$('secret').value) $('info').textContent = t('Type a password or tap Suggest.');
+    else { $('info').textContent = t('Encrypting…'); const mine = sealing = setTimeout(() => protect(() => mine === sealing), 350); }
   } else {
     try {
       symbol = encode(content, { level: $('level').value, height: +$('shape').value || undefined });
@@ -327,13 +332,13 @@ function make() {
   draw();
 }
 function describe() {
-  $('info').textContent = `${symbol.width} × ${symbol.height}: ${symbol.width * symbol.height} trazos, resistencia ${NAMES[symbol.level]}${symbol.sealed ? ', con contraseña' : ''}.`;
+  $('info').textContent = `${t('{0} × {1}: {2} strokes, {3} resistance', symbol.width, symbol.height, symbol.width * symbol.height, NAMES[symbol.level])}${symbol.sealed ? t(', with a password') : ''}.`;
 }
 /** Encrypt what is on the form. current() turns false when the form changes meanwhile. */
 async function protect(current) {
   let made = null, message = FULL;
   try { made = await seal(content, $('secret').value, { level: $('level').value, height: +$('shape').value || undefined }); } catch (e) {
-    if (!(e instanceof RangeError)) message = 'Este navegador no puede cifrar. Actualízalo e inténtalo de nuevo.';
+    if (!(e instanceof RangeError)) message = t('This browser cannot encrypt. Update it and try again.');
   }
   if (!current()) return;
   symbol = made;
@@ -396,8 +401,8 @@ $('share').onclick = async () => {
 };
 $('keep').onclick = () => {
   const ok = remember({ ...forStorage(symbol.sealed ? symbol : { text: content }), format: 'Trazo', made: true });
-  $('keep').textContent = ok ? 'Guardado' : 'No se pudo guardar';
-  setTimeout(() => { $('keep').textContent = 'Guardar'; }, 1600);
+  $('keep').textContent = ok ? t('Code saved') : t('Could not save');
+  setTimeout(() => { $('keep').textContent = t('Save'); }, 1600);
 };
 
 // ---------------------------------------------------------------- copying by hand, row by row
@@ -413,12 +418,12 @@ function grid(w, h) {
 function drawGuide() {
   const { width: W, height: H } = symbol, all = strokes(symbol), now = all.slice(row * W, (row + 1) * W);
   const path = (d, color) => `<path d="${d}" stroke="${color}" stroke-width=".2" stroke-linecap="round" fill="none"/>`;
-  $('gTitle').textContent = `Fila ${row + 1} de ${H}`;
+  $('gTitle').textContent = t('Row {0} of {1}', row + 1, H);
   $('gRow').innerHTML = `<svg viewBox="-.1 ${row - 0.1} ${W + 0.2} 1.2">${grid(W, H)}${path(lines(now), INK)}</svg>`;
   $('gAll').innerHTML = `<svg viewBox="-.1 -.1 ${W + 0.2} ${H + 0.2}"><rect y="${row}" width="${W}" height="1" fill="#ffe14d"/>${grid(W, H)}`
     + `${path(lines(all.slice(0, row * W)), '#1b2ba6')}${path(lines(now), INK)}${path(lines(all.slice((row + 1) * W)), '#a9b6f2')}</svg>`;
   $('gPrev').disabled = row === 0;
-  $('gNext').textContent = row === H - 1 ? 'Terminar' : 'Fila siguiente';
+  $('gNext').textContent = row === H - 1 ? t('Finish') : t('Next row');
 }
 $('byHand').onclick = () => { row = 0; drawGuide(); $('guide').showModal(); };
 $('gPrev').onclick = () => { row--; drawGuide(); };
@@ -455,4 +460,4 @@ async function received() { // pictures shared from another app, left by the ser
 $('idleArt').innerHTML = `<path d="${lines(strokes(encode('hola', { level: 'L' })).filter((s) => s.x1 < 5 && s.x2 < 5 && s.y1 < 5 && s.y2 < 5))}" stroke-width=".22"/>`;
 make();
 fromHash();
-received().catch(() => { $('status').textContent = 'No se pudo recibir la imagen compartida. Elígela desde aquí.'; });
+received().catch(() => { $('status').textContent = t('The shared picture did not arrive. Choose it from here.'); });

@@ -1,0 +1,28 @@
+{
+  "id": "./",
+  "name": "Trazo Code",
+  "short_name": "Trazo Code",
+  "description": "Lee códigos Trazo y QR, y crea códigos que se imprimen o se dibujan a mano.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#2438c9",
+  "theme_color": "#2438c9",
+  "categories": ["utilities", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Leer un código", "url": "./#leer" },
+    { "name": "Crear un código", "url": "./#crear" }
+  ],
+  "share_target": {
+    "action": "./compartir",
+    "method": "POST",
+    "enctype": "multipart/form-data",
+    "params": { "files": [{ "name": "imagenes", "accept": ["image/*"] }] }
+  }
+}

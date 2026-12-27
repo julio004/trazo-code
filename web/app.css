@@ -12,6 +12,8 @@ h2{font-size:26px;font-weight:800;line-height:1.1}
 .top h1{margin-inline-end:auto}
 button,input,select,textarea{font:inherit;color:inherit}
 .pill{min-height:44px;border:0;border-radius:8px;background:#fff;color:#1b2ba6;font-weight:600;padding:0 16px;cursor:pointer}
+.quiet{background:none;color:#fff;border:1.5px solid #ffffff8c;min-width:48px;padding:0 10px}
+@media(max-width:420px){select{padding-inline:10px 2px!important}.top{gap:8px}.top h1{font-size:22px}.pill{flex:none}.pill:not(.quiet){padding:0 10px}}
 main{max-width:1080px;margin:auto}
 .view{padding:16px max(16px,env(safe-area-inset-right)) 24px max(16px,env(safe-area-inset-left))}
 .split{display:grid;gap:16px}

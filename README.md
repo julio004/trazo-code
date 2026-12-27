@@ -10,7 +10,7 @@ An open 2D code made of pen strokes. It prints like a QR, is designed to be read
 
 **Status: draft 0.1.** Tested with simulated photos, not yet with real ones. The format may change.
 
-The [specification](docs/SPECIFICATION.md) is in English and Spanish. The market study and the app's interface are in Spanish for now.
+The [specification](docs/SPECIFICATION.md) is in English and Spanish. The app is in both too, and follows the language of the device. The market study and the lab page are in Spanish for now.
 
 ## How it works
 
@@ -20,7 +20,7 @@ Every cell of a grid holds one stroke in one of four directions, `—`, `/`, `|`
 
 **[trazocode.com](https://trazocode.com)**
 
-The app in `web/` reads Trazo and QR codes with the camera or from saved images, and creates Trazo codes, with a password if you want one. It installs from the browser and works offline. Images and saved codes never leave the device. Under every code it writes `trazocode.com`, so that whoever finds one knows where to read it; this can be turned off.
+The app in `web/`, in English and Spanish, reads Trazo and QR codes with the camera or from saved images, and creates Trazo codes, with a password if you want one. It installs from the browser and works offline. Images and saved codes never leave the device. Under every code it writes `trazocode.com`, so that whoever finds one knows where to read it; this can be turned off.
 
 - `npm install` and `npm run web` build `dist/`, which works on any static host with HTTPS. `npm run deploy` uploads it to Cloudflare.
 - To publish it on your own account, change `name` and remove `routes` in `wrangler.jsonc`. The address written under the codes is `READER` in `web/app.js`; any address with a compatible reader works. If you have several accounts, put `CLOUDFLARE_ACCOUNT_ID=…` in a `.env` file.
