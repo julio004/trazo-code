@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Trazo Code: código dibujable</title>
-<meta name="claude:search" content="Generador y lector de Trazo Code, un código visual abierto hecho de trazos de lápiz, alternativa al código QR. La persona escribe un texto o enlace y obtiene el código, lo escanea con la cámara o una foto, lo dibuja con el dedo y compara su resistencia a la deformación con la de un QR. Página azul bolígrafo sobre papel cuadriculado. Trazo code generator, scanner, barcode reader, QR alternative.">
+<title>Trazo Code lab: draw, bend and compare</title>
+<meta name="claude:search" content="Lab of Trazo Code, an open visual code made of pen strokes, an alternative to QR codes. Write a text or link to get the code, scan it with the camera or a photo, draw it with a finger, and compare how it and a QR hold up when deformed. Ballpoint blue on squared paper, in English and Spanish. Generator, scanner, barcode reader, QR alternative.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap">
 <style>
@@ -21,9 +21,10 @@ p{max-width:66ch}
 .top{background:var(--field);color:#fff;padding-block:22px clamp(24px,3vw,40px)}
 .head{display:flex;flex-wrap:wrap;gap:10px 32px;align-items:end;justify-content:space-between;margin-bottom:18px}
 .head p{margin-top:4px}
-nav{display:flex;gap:6px}
+nav{display:flex;gap:6px;margin-inline-start:auto}
 button,.file,select,textarea,input{font:inherit;color:inherit}
 nav button{border:0;background:none;color:#fff;min-height:44px;padding:0 16px;border-radius:8px;font-weight:600;cursor:pointer}
+.lang{border:1.5px solid #ffffff8c;background:none;color:#fff;min-height:44px;min-width:48px;border-radius:8px;font-weight:600;cursor:pointer}
 nav button[aria-selected=true]{background:#fff;color:#1b2ba6}
 .tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);background:var(--bg);color:var(--ink);border-radius:14px;overflow:hidden}
 .form{padding:clamp(18px,2.4vw,30px);display:grid;gap:16px;align-content:start}
@@ -73,32 +74,33 @@ input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--act)}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px 44px;margin-top:28px}
 .facts h3{margin-bottom:4px}
 mark{background:var(--mark);color:#141a3c;padding:0 5px;border-radius:3px}
-@media(max-width:760px){.tool,.lab{grid-template-columns:minmax(0,1fr)}.paper{min-height:0;padding:16px;order:-1}#v-crear .paper{min-height:330px}nav{width:100%}nav button{flex:1;padding:0 6px}}
+@media(max-width:760px){.tool,.lab{grid-template-columns:minmax(0,1fr)}.paper{min-height:0;padding:16px;order:-1}#v-crear .paper{min-height:330px}nav{width:100%;order:1}nav button{flex:1;padding:0 6px}.head{align-items:start}.head>div{flex:1}}
 </style>
 </head>
 <body>
 <header class="band top">
   <div class="head">
-    <div><h1>Trazo Code</h1><p>Un código abierto que se imprime, se dobla o se dibuja con un lápiz.</p></div>
-    <nav role="tablist" aria-label="Herramientas">
-      <button role="tab" id="t-crear" aria-controls="v-crear">Crear</button>
-      <button role="tab" id="t-escanear" aria-controls="v-escanear">Escanear</button>
-      <button role="tab" id="t-dibujar" aria-controls="v-dibujar">Dibujar</button>
+    <div><h1>Trazo Code</h1><p>An open code that is printed, bent or drawn with a pencil.</p></div>
+    <nav role="tablist" aria-label="Tools">
+      <button role="tab" id="t-crear" aria-controls="v-crear">Create</button>
+      <button role="tab" id="t-escanear" aria-controls="v-escanear">Scan</button>
+      <button role="tab" id="t-dibujar" aria-controls="v-dibujar">Draw</button>
     </nav>
+    <button class="lang" id="lang" type="button"></button>
   </div>
 
   <section class="tool" id="v-crear" role="tabpanel" aria-labelledby="t-crear">
     <div class="form">
-      <label for="text">Texto o enlace<textarea id="text" rows="3" spellcheck="false">https://example.org</textarea></label>
+      <label for="text">Text or link<textarea id="text" rows="3" spellcheck="false">https://example.org</textarea></label>
       <div class="two">
-        <label for="level">Resistencia<select id="level"><option value="L">Ligera</option><option value="M">Media</option><option value="H" selected>Alta, para dibujar</option><option value="X">Extrema</option></select></label>
-        <label for="shape">Forma<select id="shape"><option value="">Cuadrado</option><option value="6">Tira de 6 filas</option><option value="4">Tira de 4 filas</option></select></label>
+        <label for="level">Resistance<select id="level"><option value="L">Low</option><option value="M">Medium</option><option value="H" selected>High, for drawing</option><option value="X">Extreme</option></select></label>
+        <label for="shape">Shape<select id="shape"><option value="">Square</option><option value="6">Strip of 6 rows</option><option value="4">Strip of 4 rows</option></select></label>
       </div>
       <div class="result" id="info" role="status"></div>
       <div class="row">
-        <button class="btn main" id="toDraw">Dibujarlo a mano</button>
-        <button class="btn" id="copy">Copiar SVG</button>
-        <button class="btn" id="save" hidden>Descargar PNG</button>
+        <button class="btn main" id="toDraw">Draw it by hand</button>
+        <button class="btn" id="copy">Copy SVG</button>
+        <button class="btn" id="save" hidden>Download PNG</button>
       </div>
     </div>
     <div class="paper"><div id="art"></div></div>
@@ -106,46 +108,46 @@ mark{background:var(--mark);color:#141a3c;padding:0 5px;border-radius:3px}
 
   <section class="tool" id="v-escanear" role="tabpanel" aria-labelledby="t-escanear" hidden>
     <div class="form">
-      <p>Apunta a un código Trazo impreso, en pantalla o dibujado. Puede estar girado, doblado o en parte tapado.</p>
+      <p>Point at a Trazo code that is printed, on a screen or drawn. It can be rotated, bent or partly covered.</p>
       <div class="row">
-        <button class="btn main" id="cam">Abrir cámara</button>
-        <label class="file" for="photo">Usar una foto<input type="file" id="photo" accept="image/*"></label>
+        <button class="btn main" id="cam">Open camera</button>
+        <label class="file" for="photo">Use a photo<input type="file" id="photo" accept="image/*"></label>
       </div>
-      <div class="result" id="scan" role="status">Todavía no hay lectura.</div>
-      <p class="note">La imagen se analiza en tu dispositivo y no se envía a ningún sitio. La cámara solo lee códigos Trazo, no QR.</p>
+      <div class="result" id="scan" role="status">Nothing read yet.</div>
+      <p class="note">The picture is analysed on your device and is not sent anywhere. The camera here only reads Trazo codes, not QR.</p>
     </div>
     <div class="paper"><div id="stage"><video id="video" playsinline muted hidden></video><canvas id="still" width="460" height="460"></canvas><canvas id="over" class="over"></canvas></div></div>
   </section>
 
   <section class="tool" id="v-dibujar" role="tabpanel" aria-labelledby="t-dibujar" hidden>
     <div class="form">
-      <p>Repasa la guía con el dedo o el ratón, un trazo por casilla. No hace falta pulso firme ni terminar: se lee en cuanto hay suficiente.</p>
+      <p>Follow the guide with your finger or the mouse, one stroke per square. You need neither a steady hand nor to finish: it is read as soon as there is enough.</p>
       <div class="result" id="drawn" role="status"></div>
       <div class="row">
-        <button class="btn main" id="auto">Dibujar con mal pulso</button>
-        <button class="btn" id="undo">Deshacer</button>
-        <button class="btn" id="clear">Borrar</button>
+        <button class="btn main" id="auto">Draw with a shaky hand</button>
+        <button class="btn" id="undo">Undo</button>
+        <button class="btn" id="clear">Clear</button>
       </div>
-      <label for="ghost" style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="ghost" checked style="width:22px;height:22px"> Mostrar guía</label>
-      <p class="note">En papel: cuadrícula de 5 mm o más, trazos de dos tercios de la casilla y sin tocarse. El marco es opcional.</p>
+      <label for="ghost" style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="ghost" checked style="width:22px;height:22px"> Show guide</label>
+      <p class="note">On paper: squares of 5 mm or more, strokes two thirds of the square long that do not touch. The frame is optional.</p>
     </div>
-    <div class="paper"><canvas id="pad" width="860" height="860" aria-label="Lienzo para dibujar el código"></canvas></div>
+    <div class="paper"><canvas id="pad" width="860" height="860" aria-label="Canvas to draw the code"></canvas></div>
   </section>
 </header>
 
 <section class="band" id="deformar">
-  <h2>Defórmalo y mira cuál aguanta</h2>
-  <p>El mismo texto, del mismo tamaño y con el mismo daño. Los dos lectores están leyendo de verdad estas imágenes.</p>
+  <h2>Deform it and see which one holds</h2>
+  <p>The same text, at the same size and with the same damage. Both readers are really reading these pictures.</p>
   <div class="lab">
     <div class="sliders">
-      <label for="wave">Ondas<input type="range" id="wave" min="0" max="100" value="45"></label>
-      <label for="tilt">Inclinación<input type="range" id="tilt" min="0" max="100" value="20"></label>
-      <label for="stain">Mancha<input type="range" id="stain" min="0" max="100" value="25"></label>
-      <label for="blur">Desenfoque<input type="range" id="blur" min="0" max="100" value="10"></label>
+      <label for="wave">Waves<input type="range" id="wave" min="0" max="100" value="45"></label>
+      <label for="tilt">Tilt<input type="range" id="tilt" min="0" max="100" value="20"></label>
+      <label for="stain">Stain<input type="range" id="stain" min="0" max="100" value="25"></label>
+      <label for="blur">Blur<input type="range" id="blur" min="0" max="100" value="10"></label>
     </div>
     <div class="pair">
       <figure><canvas id="labT" width="360" height="360"></canvas><figcaption>Trazo<span id="readT" role="status"></span></figcaption></figure>
-      <figure><canvas id="labQ" width="360" height="360"></canvas><figcaption>QR, nivel H<span id="readQ" role="status"></span></figcaption></figure>
+      <figure><canvas id="labQ" width="360" height="360"></canvas><figcaption>QR, level H<span id="readQ" role="status"></span></figcaption></figure>
     </div>
   </div>
 </section>
@@ -157,13 +159,13 @@ mark{background:var(--mark);color:#141a3c;padding:0 5px;border-radius:3px}
 </section>
 
 <section class="band blue" id="formato">
-  <h2>Cuatro direcciones, dos bits por trazo</h2>
+  <h2>Four directions, two bits per stroke</h2>
   <div class="keys" id="keys"></div>
   <div class="facts">
-    <div><h3>Cada trazo guía al lector</h3><p>El lector salta de trazo en trazo y sigue la superficie aunque esté curvada. El QR depende de tres esquinas y de que el papel esté casi plano.</p></div>
-    <div><h3>Corrige errores casi al límite</h3><p>Usa un código polar, la familia que protege los canales de control de 5G, y aprovecha cuán claro se ve cada trazo.</p></div>
-    <div><h3>No es secreto</h3><p>Una persona no puede leerlo a ojo, pero cualquiera con este lector sí. No guardes contraseñas a la vista.</p></div>
-    <div><h3>Caben de 140 a 500 caracteres</h3><p>Depende de la resistencia elegida. Es mucho menos que en un QR grande, que llega a miles. Trazo está pensado para enlaces, etiquetas y notas cortas.</p></div>
+    <div><h3>Every stroke guides the reader</h3><p>The reader jumps from stroke to stroke and follows the surface even when it curves. QR depends on three corners and on the paper being almost flat.</p></div>
+    <div><h3>It corrects errors close to the limit</h3><p>It uses a polar code, the family that protects the control channels of 5G, and makes use of how clearly each stroke is seen.</p></div>
+    <div><h3>It is not secret</h3><p>A person cannot read it by eye, but anyone with this reader can. Do not leave passwords in plain sight.</p></div>
+    <div><h3>It holds 140 to 500 characters</h3><p>It depends on the resistance you choose. That is much less than a large QR, which reaches thousands. Trazo is meant for links, labels and short notes.</p></div>
   </div>
 </section>
 

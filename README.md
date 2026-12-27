@@ -16,7 +16,7 @@ An open 2D code made of pen strokes. It prints like a QR, is designed to be read
 
 **Status: draft 0.1.** Tested with simulated photos, not yet with real ones. The format may change.
 
-The [specification](docs/SPECIFICATION.md) and the [market study](docs/MARKET.md) are in English and Spanish. The app is in both too, and follows the language of the device. The lab page is in Spanish for now.
+The [specification](docs/SPECIFICATION.md) and the [market study](docs/MARKET.md) are in English and Spanish. The site, the app and the lab page are in English, or in Spanish if the browser is; a button switches.
 
 ## How it works
 
@@ -118,7 +118,7 @@ python -m http.server 8000
 | `python/trazo.py` | A second implementation, written only from the specification. It does not read photos |
 | `web/` | Installable app to read and create codes |
 | `site/`, `tools/site.js` | Home page of trazocode.com, and the generator of its pages, `llms.txt` and sitemap |
-| `index.html`, `app.js` | Lab: draw, deform and compare with QR |
+| `index.html`, `app.js`, `lab-es.js` | Lab: draw, deform and compare with QR |
 | `bench/` | Simulator, comparison with QR and tattoo test |
 
 ```sh

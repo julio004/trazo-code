@@ -1,4 +1,5 @@
 import { encode, toSVG } from './trazo/trazo.js';
+import { FRAME_GAP, FRAME_WIDTH } from './trazo/render.js';
 import { SRC, paperSVG } from './camera.js';
 import { handDrawn } from './hand.js';
 
@@ -39,7 +40,7 @@ async function raster(body, viewBox) {
 }
 async function lab() {
   const camera = worker('./photo.js'), reader = worker('./reader.js'), qr = $('pQ').dataset, words = $('knobs').dataset;
-  const symbol = encode(TEXT, { level: 'H' }), pad = 0.52, side = symbol.width + 2 * pad;
+  const symbol = encode(TEXT, { level: 'H' }), pad = FRAME_GAP + FRAME_WIDTH / 2, side = symbol.width + 2 * pad;
   camera.post({ name: 'T', paper: await raster(toSVG(symbol, { paper: 'none' }).replace(/^<svg[^>]*>|<\/svg>$/g, ''), `${-pad} ${-pad} ${side} ${side}`) });
   camera.post({ name: 'Q', paper: await raster(`<path d="${qr.d}" shape-rendering="crispEdges"/>`, `0 0 ${qr.n} ${qr.n}`) });
   let seed = 4, busy = false, stale = false;

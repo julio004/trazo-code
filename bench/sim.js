@@ -2,6 +2,7 @@
 import { Resvg } from '@resvg/resvg-js';
 import QRCode from 'qrcode';
 import { encode, toSVG, strokes } from '../src/trazo.js';
+import { FRAME_GAP, FRAME_WIDTH } from '../src/render.js';
 import { SRC, paperSVG, rgba, rng, shoot } from './camera.js';
 
 export { rng, shoot, rgba };
@@ -18,7 +19,7 @@ export function paper(body, viewBox, printed = true) {
 /** Printed Trazo. The frame counts as part of the code side, so strokes get less room. */
 export function printTrazo(text, level) {
   const sym = encode(text, { level });
-  const g = 0.45 + 0.07, n = sym.width + 2 * g;
+  const g = FRAME_GAP + FRAME_WIDTH / 2, n = sym.width + 2 * g;
   const inner = toSVG(sym, { paper: 'none' }).replace(/^<svg[^>]*>|<\/svg>$/g, '');
   return paper(inner, `${-g} ${-g} ${n} ${n}`);
 }

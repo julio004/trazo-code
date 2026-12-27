@@ -20,7 +20,7 @@ The unit is the side of a cell.
 
 - A symbol has `W` columns and `H` rows, with `4 ≤ H ≤ W ≤ 40` and `W·H ≥ 36`. A symbol is a square (`W = H`) or a strip (`W > H`).
 - Cells are numbered by rows, from the top left: `cell = y·W + x`.
-- Every cell holds one centred stroke. When printed, it is 0.68 from tip to tip and 0.20 thick, with round ends.
+- Every cell holds one centred stroke. When printed, it SHOULD be 0.80 from tip to tip and 0.32 thick, with round ends. It MAY be thinner, down to 0.20 thick, where the ink will spread, as in a tattoo. Above 0.36 thick, neighbouring strokes start to merge in blurred photos.
 - The angle is measured from the horizontal, counterclockwise:
 
 | Value | Bits (b1 b0) | Angle | Stroke |
@@ -33,7 +33,7 @@ The unit is the side of a cell.
 Two neighbouring directions (45° apart) differ in a single bit, so a crooked stroke spoils one bit and not two.
 
 - There MUST be a blank margin of at least 0.5 cells all around.
-- When printed, it SHOULD have a frame whose centre line runs 0.45 away from the cells, 0.14 thick, with the bottom right corner square and the other three rounded. The frame helps people recognise the code and its orientation. The reader MUST NOT depend on it.
+- When printed, it SHOULD have a frame whose centre line runs 0.45 away from the cells, 0.22 thick, with the bottom right corner square and the other three rounded. The frame helps people recognise the code and its orientation. The reader MUST NOT depend on it.
 - The ink MUST contrast with the background. It MAY be light on dark.
 - Next to the symbol, outside the margin, there SHOULD be the written web address of a reader, short and long-lasting, so that someone who does not know the code can tell where to read it. It is not part of the symbol: a reader MUST NOT depend on it or take it as the content.
 

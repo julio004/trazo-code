@@ -93,7 +93,7 @@ const hit = read(imageData); // ImageData de un canvas o de la cámara
 if (hit) console.log(hit.text);
 ```
 
-Sin dependencias. El laboratorio necesita un servidor web, porque usa módulos:
+Sin dependencias. El sitio, la app y el laboratorio salen en inglés, o en español si el navegador está en español; un botón cambia el idioma. El laboratorio necesita un servidor web, porque usa módulos:
 
 ```sh
 python -m http.server 8000
@@ -110,7 +110,7 @@ python -m http.server 8000
 | `python/trazo.py` | Segunda implementación, escrita solo a partir de la especificación. No lee fotos |
 | `web/` | App instalable para leer y crear |
 | `site/`, `tools/site.js` | Portada de trazocode.com, y el generador de sus páginas, `llms.txt` y mapa del sitio |
-| `index.html`, `app.js` | Laboratorio: dibujar, deformar y comparar con QR |
+| `index.html`, `app.js`, `lab-es.js` | Laboratorio: dibujar, deformar y comparar con QR |
 | `bench/` | Simulador, comparación con QR y prueba de tatuajes |
 
 ```sh

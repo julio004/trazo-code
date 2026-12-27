@@ -20,7 +20,7 @@ La unidad es el lado de una celda.
 
 - Un símbolo tiene `W` columnas y `H` filas, con `4 ≤ H ≤ W ≤ 40` y `W·H ≥ 36`. Un símbolo es un cuadrado (`W = H`) o una tira (`W > H`).
 - Las celdas se numeran por filas, desde arriba a la izquierda: `celda = y·W + x`.
-- Cada celda lleva un trazo centrado. Impreso, mide 0,68 de punta a punta y 0,20 de grosor, con extremos redondos.
+- Cada celda lleva un trazo centrado. Impreso, DEBERÍA medir 0,80 de punta a punta y 0,32 de grosor, con extremos redondos. PUEDE ser más fino, hasta 0,20 de grosor, donde la tinta se vaya a ensanchar, como en un tatuaje. Por encima de 0,36 de grosor, los trazos vecinos empiezan a juntarse en fotos borrosas.
 - El ángulo se mide desde la horizontal, en sentido contrario a las agujas del reloj:
 
 | Valor | Bits (b1 b0) | Ángulo | Trazo |
@@ -33,7 +33,7 @@ La unidad es el lado de una celda.
 Dos direcciones vecinas (a 45°) difieren en un solo bit, de modo que un trazo torcido estropea un bit y no dos.
 
 - Alrededor DEBE quedar un margen en blanco de al menos 0,5 celdas.
-- Impreso, DEBERÍA llevar un marco cuya línea central pase a 0,45 de las celdas, de 0,14 de grosor, con la esquina inferior derecha recta y las otras tres redondeadas. El marco ayuda a las personas a reconocer el código y su orientación. El lector NO DEBE depender de él.
+- Impreso, DEBERÍA llevar un marco cuya línea central pase a 0,45 de las celdas, de 0,22 de grosor, con la esquina inferior derecha recta y las otras tres redondeadas. El marco ayuda a las personas a reconocer el código y su orientación. El lector NO DEBE depender de él.
 - La tinta DEBE contrastar con el fondo. PUEDE ser clara sobre oscuro.
 - Junto al símbolo, fuera del margen, DEBERÍA ir escrita la dirección web de un lector, corta y duradera, para que quien no conozca el código sepa dónde leerlo. No forma parte del símbolo: un lector NO DEBE depender de ella ni tomarla como su contenido.
 

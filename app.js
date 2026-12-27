@@ -1,8 +1,15 @@
 import { encode, toSVG, strokes, read } from './src/trazo.js';
 import { BENCH } from './bench-data.js';
+import { ES } from './lab-es.js';
+import { lang, switchLanguage, translatePage, translator } from './web/i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const INK = '#1b2ba6';
+
+const t = translator(ES);
+translatePage(ES);
+Object.assign($('lang'), lang === 'es' ? { textContent: 'EN', ariaLabel: 'Switch to English', lang: 'en' } : { textContent: 'ES', ariaLabel: 'Cambiar a español', lang: 'es' });
+$('lang').onclick = switchLanguage;
 
 // ---------------------------------------------------------------- reader in a worker, with fallback
 
@@ -37,7 +44,7 @@ function showText(box, text, note) {
     try { url = new URL(text); } catch { return; }
     const a = document.createElement('a');
     a.href = url.href; a.rel = 'noopener noreferrer'; a.target = '_blank';
-    a.textContent = `Abrir ${url.hostname}`;
+    a.textContent = t('Open {0}', url.hostname);
     box.append(a);
   }
 }
@@ -59,25 +66,25 @@ addEventListener('hashchange', () => { const v = location.hash.slice(1); if (VIE
 // ---------------------------------------------------------------- create
 
 let symbol = encode('https://example.org', { level: 'H' });
-const NAMES = { L: 'ligera', M: 'media', H: 'alta', X: 'extrema' };
+const NAMES = { L: t('low'), M: t('medium'), H: t('high'), X: t('extreme') };
 function create() {
   const info = $('info');
   try {
     symbol = encode($('text').value, { level: $('level').value, height: +$('shape').value || undefined });
     $('art').innerHTML = toSVG(symbol, { ink: INK });
     const n = symbol.width * symbol.height;
-    info.textContent = `${symbol.width} × ${symbol.height}: ${n} trazos, resistencia ${NAMES[symbol.level]}. `
-      + (n <= 200 ? `A mano, unos ${Math.max(2, Math.round((n * 2) / 60))} minutos.` : 'Mejor impreso: son muchos trazos para dibujarlos.');
+    info.textContent = `${t('{0} × {1}: {2} strokes, {3} resistance.', symbol.width, symbol.height, n, NAMES[symbol.level])} `
+      + (n <= 200 ? t('By hand, about {0} minutes.', Math.max(2, Math.round((n * 2) / 60))) : t('Better printed: that is a lot of strokes to draw.'));
   } catch {
-    info.textContent = 'No cabe. Acorta el texto, baja la resistencia o usa la forma cuadrada.';
+    info.textContent = t('It does not fit. Shorten the text, lower the resistance or use the square shape.');
   }
   lab();
 }
 for (const id of ['text', 'level', 'shape']) $(id).addEventListener('input', create);
 $('toDraw').onclick = () => $('t-dibujar').click();
 $('copy').onclick = async () => {
-  try { await navigator.clipboard.writeText(toSVG(symbol, { size: 800 })); $('copy').textContent = 'Copiado'; } catch { $('copy').textContent = 'No se pudo copiar'; }
-  setTimeout(() => { $('copy').textContent = 'Copiar SVG'; }, 1800);
+  try { await navigator.clipboard.writeText(toSVG(symbol, { size: 800 })); $('copy').textContent = t('Copied'); } catch { $('copy').textContent = t('Could not copy'); }
+  setTimeout(() => { $('copy').textContent = t('Copy SVG'); }, 1800);
 };
 
 async function png() {
@@ -126,7 +133,7 @@ function outline(hit, w, h) {
 function stopCamera() {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null; last = null;
-  $('cam').textContent = 'Abrir cámara';
+  $('cam').textContent = t('Open camera');
 }
 async function loop() {
   const v = $('video');
@@ -138,7 +145,7 @@ async function loop() {
       outline(hit, img.width, img.height);
       // Two equal readings in a row before trusting a live image.
       if (hit && (hit.sealed ?? hit.text) === last) {
-        showText($('scan'), hit.text ?? 'Código con contraseña. Ábrelo con la app Trazo Code.', `Leído: ${hit.width} × ${hit.height}`);
+        showText($('scan'), hit.text ?? t('Code with a password. Open it with the Trazo Code app.'), t('Read: {0} × {1}', hit.width, hit.height));
         navigator.vibrate?.(60);
         await new Promise((r) => setTimeout(r, 900));
       }
@@ -154,28 +161,28 @@ $('cam').onclick = async () => {
     const v = $('video');
     v.srcObject = stream; v.hidden = false; $('still').hidden = true;
     await v.play();
-    $('cam').textContent = 'Cerrar cámara';
-    $('scan').textContent = 'Buscando…';
+    $('cam').textContent = t('Close camera');
+    $('scan').textContent = t('Searching…');
     loop();
   } catch {
     stopCamera();
-    $('scan').textContent = 'La cámara no está disponible aquí. Usa una foto, o abre esta página en el navegador del teléfono.';
+    $('scan').textContent = t('The camera is not available here. Use a photo, or open this page in the browser of your phone.');
   }
 };
 async function readPhoto(file) {
   stopCamera();
   $('video').hidden = true;
-  $('scan').textContent = 'Leyendo…';
+  $('scan').textContent = t('Reading…');
   let bmp;
-  try { bmp = await createImageBitmap(file); } catch { $('scan').textContent = 'No pude abrir esa imagen. Prueba con JPG o PNG.'; return; }
+  try { bmp = await createImageBitmap(file); } catch { $('scan').textContent = t('That picture could not be opened. Try JPG or PNG.'); return; }
   const img = frame(bmp, bmp.width, bmp.height, 1600);
   const c = $('still');
   c.hidden = false; c.width = img.width; c.height = img.height;
   c.getContext('2d').putImageData(img, 0, 0);
   const hit = await decode(img, 4000);
   outline(hit, img.width, img.height);
-  if (hit) showText($('scan'), hit.text ?? 'Código con contraseña. Ábrelo con la app Trazo Code.', `Leído: ${hit.width} × ${hit.height}`);
-  else $('scan').textContent = 'No encontré ningún código Trazo. Acércate más, evita reflejos y deja ver todo el código.';
+  if (hit) showText($('scan'), hit.text ?? t('Code with a password. Open it with the Trazo Code app.'), t('Read: {0} × {1}', hit.width, hit.height));
+  else $('scan').textContent = t('No Trazo code found. Move closer, avoid glare and show the whole code.');
 }
 $('photo').onchange = (e) => { if (e.target.files[0]) readPhoto(e.target.files[0]); e.target.value = ''; };
 { // sample image until there is a camera or photo
@@ -231,15 +238,15 @@ function paint(clean = false) {
 function check() {
   clearTimeout(timer);
   const total = symbol.width * symbol.height, box = $('drawn');
-  if (!ink.length) { box.textContent = `Faltan ${total} trazos. Empieza por la esquina que quieras.`; return; }
+  if (!ink.length) { box.textContent = t('{0} strokes to go. Start in any corner.', total); return; }
   timer = setTimeout(async () => {
     paint(true);
     const img = pad.getContext('2d').getImageData(0, 0, pad.width, pad.height);
     paint();
     const n = ink.length, hit = n >= 20 ? await decode(img, 700) : null;
     if (n !== ink.length) return;
-    if (hit) showText(box, hit.text ?? 'Código con contraseña. Ábrelo con la app Trazo Code.', `Leído con ${n} de ${total} trazos.`);
-    else box.textContent = `${n} de ${total} trazos. Todavía no se lee, sigue.`;
+    if (hit) showText(box, hit.text ?? t('Code with a password. Open it with the Trazo Code app.'), t('Read with {0} of {1} strokes.', n, total));
+    else box.textContent = t('{0} of {1} strokes. Not readable yet, go on.', n, total);
   }, 350);
 }
 const spot = (e) => { const r = pad.getBoundingClientRect(); return [((e.clientX - r.left) / r.width) * pad.width, ((e.clientY - r.top) / r.height) * pad.height]; };
@@ -310,7 +317,7 @@ async function lab() {
   labBusy = true;
   const o = Object.fromEntries(['wave', 'tilt', 'stain', 'blur'].map((k) => [k, $(k).value / 100]));
   const text = $('text').value || ' ';
-  const verdict = (el, ok) => { el.textContent = ok ? 'Se lee' : 'No se lee'; el.className = ok ? '' : 'no'; };
+  const verdict = (el, ok) => { el.textContent = ok ? t('Read') : t('Not read'); el.className = ok ? '' : 'no'; };
   try {
     const sym = encode(text, { level: 'H' });
     const a = bend(flat((g) => { g.scale(SIDE / sym.width, SIDE / sym.width); inkStrokes(g, strokes(sym), 0.2, '#000'); }), o);
@@ -323,9 +330,9 @@ async function lab() {
       const b = bend(flat((g) => { g.fillStyle = '#000'; for (let y = 0; y < m; y++) for (let x = 0; x < m; x++) if (q.isDark(y, x)) g.fillRect(x * w, y * w, w + 0.4, w + 0.4); }), o);
       $('labQ').getContext('2d').putImageData(b, 0, 0);
       verdict($('readQ'), window.jsQR(b.data, OUT, OUT)?.data === text);
-    } else $('readQ').textContent = 'No se pudo cargar el lector QR';
+    } else $('readQ').textContent = t('The QR reader could not be loaded');
     verdict($('readT'), (await decode(a, 900))?.text === text.normalize('NFC'));
-  } catch { $('readT').textContent = 'El texto no cabe con resistencia alta'; }
+  } catch { $('readT').textContent = t('The text does not fit at high resistance'); }
   labBusy = false;
   if (labAgain) { labAgain = false; lab(); }
 }
@@ -333,11 +340,11 @@ for (const id of ['wave', 'tilt', 'stain', 'blur']) $(id).addEventListener('inpu
 
 // ---------------------------------------------------------------- results and format
 
-$('finding').textContent = BENCH.finding;
-$('method').textContent = BENCH.method;
-$('bars').innerHTML = BENCH.rows.map(([name, t, q]) => `<div><h3>${name}</h3>`
-  + `<div class="bar t"><span>Trazo</span><span><i style="width:${t}%"></i></span><span>${t} %</span></div>`
-  + `<div class="bar"><span>QR</span><span><i style="width:${q}%"></i></span><span>${q} %</span></div></div>`).join('');
+$('finding').textContent = BENCH[lang].finding;
+$('method').textContent = BENCH[lang].method;
+$('bars').innerHTML = BENCH[lang].rows.map(([name, trazo, qr]) => `<div><h3>${name}</h3>`
+  + `<div class="bar t"><span>Trazo</span><span><i style="width:${trazo}%"></i></span><span>${trazo}%</span></div>`
+  + `<div class="bar"><span>QR</span><span><i style="width:${qr}%"></i></span><span>${qr}%</span></div></div>`).join('');
 $('keys').innerHTML = [['00', 0], ['01', 45], ['11', 90], ['10', 135]].map(([bits, a]) => {
   const x = 30 * Math.cos((a * Math.PI) / 180), y = 30 * Math.sin((a * Math.PI) / 180);
   return `<div><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="10" fill="#fff"/><path d="M${50 - x} ${50 + y}L${50 + x} ${50 - y}" stroke="${INK}" stroke-width="16" stroke-linecap="round"/></svg><b>${bits}</b></div>`;

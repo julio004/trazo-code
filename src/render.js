@@ -1,10 +1,10 @@
 // Vector output. One unit = one cell.
 import { ANGLES } from './codec.js';
 
-export const STROKE_LENGTH = 0.68; // tip to tip, including round caps
-export const STROKE_WIDTH = 0.2;
+export const STROKE_LENGTH = 0.8; // tip to tip, including round caps
+export const STROKE_WIDTH = 0.32;
 export const FRAME_GAP = 0.45; // cell area to frame centre line
-export const FRAME_WIDTH = 0.14;
+export const FRAME_WIDTH = 0.22;
 export const QUIET = 0.5; // blank margin outside the frame
 const LABEL_GAP = 0.5; // frame to label
 const escape = (t) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);

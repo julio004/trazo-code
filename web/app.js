@@ -9,7 +9,7 @@ if (/^(www\.)?trazocode\.com$/.test(location.hostname) && location.origin !== 'h
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const INK = '#1b2ba6';
+const INK = '#1b2ba6'; // the pen of the guide to copy by hand; codes themselves are black
 
 translatePage();
 Object.assign($('lang'), lang === 'es' ? { textContent: 'EN', ariaLabel: 'Switch to English', lang: 'en' } : { textContent: 'ES', ariaLabel: 'Cambiar a español', lang: 'es' });
@@ -143,7 +143,7 @@ function drawList() {
   $('wipe').hidden = !all.length;
   $('list').replaceChildren(...all.map((item) => {
     const u = item.sealed ? { kind: t('Protected, {0} × {1}', item.width, item.height), title: t('Code with a password') } : understand(item.text), art = el('span'), open = el('button', { className: 'open' });
-    try { art.innerHTML = toSVG(item.sealed ? redraw(item) : encode(item.text, { level: 'L' }), { ink: INK, frame: false }); } catch { /* too long to draw as Trazo */ }
+    try { art.innerHTML = toSVG(item.sealed ? redraw(item) : encode(item.text, { level: 'L' }), { frame: false }); } catch { /* too long to draw as Trazo */ }
     open.append(art, el('span', {}, el('b', { textContent: u.title }), el('span', { className: 'note', textContent: t(item.made ? '{0}, created {1}' : '{0}, read {1}', u.kind, day.format(item.at || 0)) })));
     open.onclick = () => present({ ...item, format: item.format === 'QR' ? 'QR' : 'Trazo' });
     const del = el('button', { className: 'del', innerHTML: X, ariaLabel: t('Delete {0}', u.title) });
@@ -346,7 +346,7 @@ async function protect(current) {
   draw();
 }
 function draw() {
-  $('art').innerHTML = symbol ? sheet({ ink: INK }) : '';
+  $('art').innerHTML = symbol ? sheet() : '';
   for (const b of $('makeActions').children) b.disabled = !symbol;
 }
 for (const id of ['text', 'ssid', 'pass', 'tel', 'level', 'shape', 'lock', 'secret']) $(id).addEventListener('input', make);

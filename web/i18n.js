@@ -131,26 +131,28 @@ export const ES = {
 const KEY = 'trazo.idioma';
 function choose() {
   try { const l = localStorage.getItem(KEY); if (l === 'es' || l === 'en') return l; } catch { /* storage is blocked */ }
-  return (navigator.languages ?? [navigator.language]).map((l) => l.slice(0, 2)).find((l) => l === 'es' || l === 'en') ?? 'en';
+  return navigator.language?.slice(0, 2) === 'es' ? 'es' : 'en'; // English, unless the browser itself is in Spanish
 }
 export const lang = typeof document === 'undefined' ? 'en' : choose();
 /** Full tag for dates, keeping the person's region when it speaks this language. */
 export const locale = typeof document === 'undefined' ? 'en' : navigator.languages?.find((l) => l.startsWith(lang)) ?? lang;
 
-export const t = (text, ...values) => (lang === 'es' ? ES[text] ?? text : text).replace(/\{(\d)\}/g, (_, i) => values[i]);
+export const translator = (dict) => (text, ...values) => (lang === 'es' ? dict[text] ?? text : text).replace(/\{(\d)\}/g, (_, i) => values[i]);
+export const t = translator(ES);
 
-/** Translate what app/index.html says. Runs once, before anything else is written on the page. */
-export function translatePage() {
+/** Translate what the page says. Runs once, before anything else is written on the page. */
+export function translatePage(dict = ES) {
   document.documentElement.lang = lang;
   if (lang === 'en') return;
-  const swap = (s) => { const k = s.trim(); return k in ES ? s.replace(k, () => ES[k]) : s; };
+  const swap = (s) => { const k = s.trim(); return k in dict ? s.replace(k, () => dict[k]) : s; };
   document.title = swap(document.title);
   for (const [query, name] of [['meta[name=description]', 'content'], ['[aria-label]', 'aria-label'], ['[placeholder]', 'placeholder']]) {
     for (const e of document.querySelectorAll(query)) e.setAttribute(name, swap(e.getAttribute(name)));
   }
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) walk.currentNode.data = swap(walk.currentNode.data);
-  document.querySelector('link[rel=manifest]').href = '../manifest.es.webmanifest';
+  const manifest = document.querySelector('link[rel=manifest]');
+  if (manifest) manifest.href = '../manifest.es.webmanifest';
 }
 
 export function switchLanguage() {
