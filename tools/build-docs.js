@@ -1,4 +1,4 @@
-// Writes docs/vectores.json and fills annex A of the specification.
+// Writes docs/vectores.json and fills annex A of the specification, in both languages.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { encode, encodeBits, seal, textToBits } from '../src/trazo.js';
 import { SYMBOLS, LENGTHS } from '../src/table.js';
@@ -32,14 +32,19 @@ for (const [text, password, o, first] of [['hola', 'correcto caballo pila grapa'
 writeFileSync(doc('vectores-clave.json'), JSON.stringify(locked, null, 1) + '\n');
 
 const rows = SYMBOLS.map((s, i) => `${i} ${parseInt(LENGTHS[i], 36)} ${i < 5 ? s.slice(1, -1) : JSON.stringify(s)}`);
-const spec = readFileSync(doc('ESPECIFICACION.md'), 'utf8');
-const head = spec.slice(0, spec.indexOf('## Anexo A.'));
-writeFileSync(doc('ESPECIFICACION.md'), `${head}## Anexo A. Tabla de texto
+for (const [file, title, intro] of [
+  ['ESPECIFICACION.md', '## Anexo A. Tabla de texto', 'Una línea por símbolo: índice, longitud de su código en bits, y texto que emite entre comillas con escapes de JSON. Los cinco primeros son de control.'],
+  ['SPECIFICATION.md', '## Annex A. Text table', 'One line per symbol: index, length of its code in bits, and the text it emits, in quotes with JSON escapes. The first five are control symbols.'],
+]) {
+  const spec = readFileSync(doc(file), 'utf8'), at = spec.indexOf(title);
+  if (at < 0) throw new Error(`${file} has no annex A`);
+  writeFileSync(doc(file), `${spec.slice(0, at)}${title}
 
-Una línea por símbolo: índice, longitud de su código en bits, y texto que emite entre comillas con escapes de JSON. Los cinco primeros son de control.
+${intro}
 
 \`\`\`text
 ${rows.join('\n')}
 \`\`\`
 `);
+}
 console.log(vectors.length, 'vectors;', rows.length, 'symbols;', vectors.map((v) => `${v.width}x${v.height}${v.level}`).join(' '));

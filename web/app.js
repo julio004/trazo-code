@@ -282,6 +282,10 @@ addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer?.files.
 // ---------------------------------------------------------------- creating
 
 let symbol = null, content = '', sealing = 0;
+// Address printed under every code, so whoever finds one knows where to read it: wherever this app is hosted.
+const READER = (location.host + location.pathname.replace(/\/(index\.html)?$/, '')).replace(/^www\./, '');
+$('readerUrl').textContent = $('gUrl').textContent = READER;
+const sheet = (o) => toSVG(symbol, { ...o, label: $('where').checked ? READER : '' });
 const NAMES = { L: 'ligera', M: 'media', H: 'alta', X: 'extrema' };
 const kindNow = () => document.querySelector('input[name=kind]:checked').value;
 function compose() {
@@ -332,11 +336,12 @@ async function protect(current) {
   draw();
 }
 function draw() {
-  $('art').innerHTML = symbol ? toSVG(symbol, { ink: INK }) : '';
+  $('art').innerHTML = symbol ? sheet({ ink: INK }) : '';
   for (const b of $('makeActions').children) b.disabled = !symbol;
 }
 for (const id of ['text', 'ssid', 'pass', 'tel', 'level', 'shape', 'lock', 'secret']) $(id).addEventListener('input', make);
 $('kinds').addEventListener('change', make);
+$('where').onchange = draw;
 
 $('suggest').onclick = () => { // 16 of 32 unambiguous characters: 80 random bits
   const r = crypto.getRandomValues(new Uint8Array(16));
@@ -366,7 +371,7 @@ function edit(text) {
 
 async function picture() {
   const img = new Image();
-  img.src = 'data:image/svg+xml,' + encodeURIComponent(toSVG(symbol, { size: 1200 }));
+  img.src = 'data:image/svg+xml,' + encodeURIComponent(sheet({ size: 1200 }));
   await img.decode();
   const c = el('canvas', { width: img.naturalWidth, height: img.naturalHeight });
   c.getContext('2d').drawImage(img, 0, 0);
@@ -378,7 +383,7 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 $('png').onclick = async () => download(await picture(), 'trazo-code.png');
-$('svg').onclick = () => download(new Blob([toSVG(symbol, { size: 1200 })], { type: 'image/svg+xml' }), 'trazo-code.svg');
+$('svg').onclick = () => download(new Blob([sheet({ size: 1200 })], { type: 'image/svg+xml' }), 'trazo-code.svg');
 $('share').onclick = async () => {
   const file = new File([await picture()], 'trazo-code.png', { type: 'image/png' });
   if (!navigator.canShare?.({ files: [file] })) return download(file, 'trazo-code.png');

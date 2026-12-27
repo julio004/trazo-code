@@ -1,8 +1,10 @@
 # Trazo Code: especificación, borrador 0.1
 
+[English](SPECIFICATION.md) · **Español**
+
 Trazo Code (en adelante, Trazo) es un código visual 2D hecho de trazos de lápiz. Cada celda de una malla lleva un trazo en una de cuatro direcciones: `—`, `/`, `|` o `\`. Este documento basta para escribir un codificador y un lector compatibles sin mirar el código de referencia.
 
-Las palabras DEBE, DEBERÍA y PUEDE tienen el sentido de RFC 2119. Mientras la versión sea menor que 1.0, el formato puede cambiar.
+Las palabras DEBE, DEBERÍA y PUEDE tienen el sentido de RFC 2119. Mientras la versión sea menor que 1.0, el formato puede cambiar. Este texto y su versión en inglés dicen lo mismo; si difieren, es un error, y deciden los vectores de prueba (sección 9).
 
 ## 1. Principios
 
@@ -33,6 +35,7 @@ Dos direcciones vecinas (a 45°) difieren en un solo bit, de modo que un trazo t
 - Alrededor DEBE quedar un margen en blanco de al menos 0,5 celdas.
 - Impreso, DEBERÍA llevar un marco cuya línea central pase a 0,45 de las celdas, de 0,14 de grosor, con la esquina inferior derecha recta y las otras tres redondeadas. El marco ayuda a las personas a reconocer el código y su orientación. El lector NO DEBE depender de él.
 - La tinta DEBE contrastar con el fondo. PUEDE ser clara sobre oscuro.
+- Junto al símbolo, fuera del margen, DEBERÍA ir escrita la dirección web de un lector, corta y duradera, para que quien no conozca el código sepa dónde leerlo. No forma parte del símbolo: un lector NO DEBE depender de ella ni tomarla como su contenido.
 
 ## 3. De texto a bits
 
@@ -161,6 +164,7 @@ Un método que funciona, y que es el del lector de referencia:
 2. Marcar una cuadrícula suave o usar papel cuadriculado, con celdas de 5 mm o más.
 3. Hacer un trazo por celda, centrado, de unos dos tercios de la celda y sin tocar a los vecinos.
 4. El marco es opcional.
+5. Escribir debajo la dirección de un lector (sección 2).
 
 Un trazo olvidado o torcido no impide leer. Uno que toca a su vecino pierde los dos.
 

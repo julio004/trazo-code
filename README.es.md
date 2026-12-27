@@ -12,7 +12,7 @@ Un código visual 2D abierto, hecho de trazos de lápiz. Se imprime como un QR, 
 
 ## App
 
-La app de `web/` lee códigos Trazo y QR con la cámara o desde imágenes guardadas, y crea códigos Trazo, con contraseña si se quiere. Se instala desde el navegador y funciona sin conexión. Las imágenes y los códigos guardados no salen del dispositivo.
+La app de `web/` lee códigos Trazo y QR con la cámara o desde imágenes guardadas, y crea códigos Trazo, con contraseña si se quiere. Se instala desde el navegador y funciona sin conexión. Las imágenes y los códigos guardados no salen del dispositivo. Debajo de cada código escribe la dirección donde está alojada la app, para que quien lo encuentre sepa dónde leerlo; se puede quitar.
 
 - `npm install` y `npm run web` arman `dist/`, que sirve en cualquier alojamiento estático con HTTPS. `npm run deploy` lo sube a Cloudflare.
 - Para publicarla en tu cuenta, cambia `name` en `wrangler.jsonc`. Si tienes varias cuentas, pon `CLOUDFLARE_ACCOUNT_ID=…` en un archivo `.env`.
@@ -80,7 +80,7 @@ node bench/tattoo.js --seed 6 --calm   # brazo quieto, mejor caso para QR
 import { encode, toSVG, read } from './src/trazo.js';
 
 const symbol = encode('https://example.org', { level: 'H' }); // L, M, H o X
-const svg = toSVG(symbol);
+const svg = toSVG(symbol, { label: 'lector.example.org' }); // label: dónde se lee, opcional
 
 const hit = read(imageData); // ImageData de un canvas o de la cámara
 if (hit) console.log(hit.text);
@@ -96,7 +96,7 @@ python -m http.server 8000
 
 | Ruta | Qué es |
 |---|---|
-| `docs/ESPECIFICACION.md` | El estándar completo |
+| `docs/ESPECIFICACION.md`, `docs/SPECIFICATION.md` | El estándar completo, en español e inglés |
 | `docs/vectores.json`, `docs/vectores-clave.json` | 21 vectores de prueba, y 3 con contraseña |
 | `docs/MERCADO.md` | Qué existe ya y en qué se distingue Trazo |
 | `src/` | Codificador, lector y dibujo en JavaScript |
@@ -116,7 +116,7 @@ La comparación necesita además Python con `opencv-python`, y toma la fuente Ar
 
 ## Colaborar
 
-Lo que más ayuda ahora son fotos reales que no se lean: abre un issue con la imagen y el texto que contiene. Si cambias el formato, actualiza también la especificación, los vectores y la versión en Python.
+Lo que más ayuda ahora son fotos reales que no se lean: abre un issue con la imagen y el texto que contiene. Si cambias el formato, actualiza también la especificación en los dos idiomas, los vectores y la versión en Python.
 
 ## Licencia
 

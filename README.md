@@ -10,7 +10,7 @@ An open 2D code made of pen strokes. It prints like a QR, is designed to be read
 
 **Status: draft 0.1.** Tested with simulated photos, not yet with real ones. The format may change.
 
-The specification, the market study and the app's interface are in Spanish for now. Code comments are in English.
+The [specification](docs/SPECIFICATION.md) is in English and Spanish. The market study and the app's interface are in Spanish for now.
 
 ## How it works
 
@@ -18,7 +18,7 @@ Every cell of a grid holds one stroke in one of four directions, `—`, `/`, `|`
 
 ## App
 
-The app in `web/` reads Trazo and QR codes with the camera or from saved images, and creates Trazo codes, with a password if you want one. It installs from the browser and works offline. Images and saved codes never leave the device.
+The app in `web/` reads Trazo and QR codes with the camera or from saved images, and creates Trazo codes, with a password if you want one. It installs from the browser and works offline. Images and saved codes never leave the device. Under every code it writes the address where the app is hosted, so that whoever finds one knows where to read it; this can be turned off.
 
 - `npm install` and `npm run web` build `dist/`, which works on any static host with HTTPS. `npm run deploy` uploads it to Cloudflare.
 - To publish it on your own account, change `name` in `wrangler.jsonc`. If you have several accounts, put `CLOUDFLARE_ACCOUNT_ID=…` in a `.env` file.
@@ -86,7 +86,7 @@ node bench/tattoo.js --seed 6 --calm   # arm held still, the best case for QR
 import { encode, toSVG, read } from './src/trazo.js';
 
 const symbol = encode('https://example.org', { level: 'H' }); // L, M, H or X
-const svg = toSVG(symbol);
+const svg = toSVG(symbol, { label: 'reader.example.org' }); // label: where to read it, optional
 
 const hit = read(imageData); // ImageData from a canvas or the camera
 if (hit) console.log(hit.text);
@@ -102,7 +102,7 @@ python -m http.server 8000
 
 | Path | What it is |
 |---|---|
-| `docs/ESPECIFICACION.md` | The full specification (in Spanish) |
+| `docs/SPECIFICATION.md`, `docs/ESPECIFICACION.md` | The full specification, in English and Spanish |
 | `docs/vectores.json`, `docs/vectores-clave.json` | 21 test vectors, and 3 with a password |
 | `docs/MERCADO.md` | What already exists and how Trazo differs (in Spanish) |
 | `src/` | Encoder, reader and drawing in JavaScript |
@@ -122,7 +122,7 @@ The comparison also needs Python with `opencv-python`, and uses the Arial font f
 
 ## Contributing
 
-What helps most right now is real photos that fail to read: open an issue with the picture and the text it holds. If you change the format, also update the specification, the vectors and the Python version.
+What helps most right now is real photos that fail to read: open an issue with the picture and the text it holds. If you change the format, also update the specification in both languages, the vectors and the Python version.
 
 ## License
 

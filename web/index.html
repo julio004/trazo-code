@@ -67,6 +67,8 @@
           <p class="note" id="secretHint"></p>
         </div>
       </div>
+      <label class="check"><input type="checkbox" id="where" checked aria-describedby="whereHint"> Escribir debajo dónde se lee</label>
+      <p class="note" id="whereHint">Quien lo encuentre entra en <b id="readerUrl"></b> y lo lee, sin saber qué es.</p>
       <p id="info" role="status"></p>
       <div class="row" id="makeActions">
         <button class="btn main" id="share">Compartir</button>
@@ -112,7 +114,7 @@
 
 <dialog id="guide" class="full" aria-labelledby="gTitle">
   <h2 id="gTitle"></h2>
-  <p class="note">Un trazo por casilla, centrado y sin tocar al vecino. Casillas de 5 mm o más.</p>
+  <p class="note">Un trazo por casilla, centrado y sin tocar al vecino. Casillas de 5 mm o más. Al terminar, escribe debajo <b id="gUrl"></b> para que cualquiera sepa dónde leerlo.</p>
   <div id="gRow"></div>
   <div id="gAll"></div>
   <div class="row"><button class="btn" id="gPrev">Fila anterior</button><button class="btn main" id="gNext">Fila siguiente</button><button class="btn" id="gClose">Salir</button></div>
