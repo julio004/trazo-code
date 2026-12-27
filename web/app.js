@@ -1,5 +1,10 @@
 import { encode, encodeBits, seal, unseal, toSVG, strokes } from './trazo/trazo.js';
 
+// One address only: saved codes belong to it, and the camera and passwords need https.
+if (/^(www\.)?trazocode\.com$/.test(location.hostname) && location.origin !== 'https://trazocode.com') {
+  location.replace('https://trazocode.com' + location.pathname + location.search + location.hash);
+}
+
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -282,8 +287,8 @@ addEventListener('drop', (e) => { e.preventDefault(); if (e.dataTransfer?.files.
 // ---------------------------------------------------------------- creating
 
 let symbol = null, content = '', sealing = 0;
-// Address printed under every code, so whoever finds one knows where to read it: wherever this app is hosted.
-const READER = (location.host + location.pathname.replace(/\/(index\.html)?$/, '')).replace(/^www\./, '');
+// Address written under every code, so whoever finds one knows where to read it. It gets printed: never let it lapse.
+const READER = 'trazocode.com';
 $('readerUrl').textContent = $('gUrl').textContent = READER;
 const sheet = (o) => toSVG(symbol, { ...o, label: $('where').checked ? READER : '' });
 const NAMES = { L: 'ligera', M: 'media', H: 'alta', X: 'extrema' };

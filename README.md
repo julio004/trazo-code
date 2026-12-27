@@ -18,10 +18,12 @@ Every cell of a grid holds one stroke in one of four directions, `—`, `/`, `|`
 
 ## App
 
-The app in `web/` reads Trazo and QR codes with the camera or from saved images, and creates Trazo codes, with a password if you want one. It installs from the browser and works offline. Images and saved codes never leave the device. Under every code it writes the address where the app is hosted, so that whoever finds one knows where to read it; this can be turned off.
+**[trazocode.com](https://trazocode.com)**
+
+The app in `web/` reads Trazo and QR codes with the camera or from saved images, and creates Trazo codes, with a password if you want one. It installs from the browser and works offline. Images and saved codes never leave the device. Under every code it writes `trazocode.com`, so that whoever finds one knows where to read it; this can be turned off.
 
 - `npm install` and `npm run web` build `dist/`, which works on any static host with HTTPS. `npm run deploy` uploads it to Cloudflare.
-- To publish it on your own account, change `name` in `wrangler.jsonc`. If you have several accounts, put `CLOUDFLARE_ACCOUNT_ID=…` in a `.env` file.
+- To publish it on your own account, change `name` and remove `routes` in `wrangler.jsonc`. The address written under the codes is `READER` in `web/app.js`; any address with a compatible reader works. If you have several accounts, put `CLOUDFLARE_ACCOUNT_ID=…` in a `.env` file.
 - To try it on a phone, `node tools/build-sheet.js https://your-address sheet.png` makes a sheet with a QR that opens your app and a Trazo to read.
 
 ## Results

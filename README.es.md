@@ -12,10 +12,12 @@ Un código visual 2D abierto, hecho de trazos de lápiz. Se imprime como un QR, 
 
 ## App
 
-La app de `web/` lee códigos Trazo y QR con la cámara o desde imágenes guardadas, y crea códigos Trazo, con contraseña si se quiere. Se instala desde el navegador y funciona sin conexión. Las imágenes y los códigos guardados no salen del dispositivo. Debajo de cada código escribe la dirección donde está alojada la app, para que quien lo encuentre sepa dónde leerlo; se puede quitar.
+**[trazocode.com](https://trazocode.com)**
+
+La app de `web/` lee códigos Trazo y QR con la cámara o desde imágenes guardadas, y crea códigos Trazo, con contraseña si se quiere. Se instala desde el navegador y funciona sin conexión. Las imágenes y los códigos guardados no salen del dispositivo. Debajo de cada código escribe `trazocode.com`, para que quien lo encuentre sepa dónde leerlo; se puede quitar.
 
 - `npm install` y `npm run web` arman `dist/`, que sirve en cualquier alojamiento estático con HTTPS. `npm run deploy` lo sube a Cloudflare.
-- Para publicarla en tu cuenta, cambia `name` en `wrangler.jsonc`. Si tienes varias cuentas, pon `CLOUDFLARE_ACCOUNT_ID=…` en un archivo `.env`.
+- Para publicarla en tu cuenta, cambia `name` y quita `routes` en `wrangler.jsonc`. La dirección que se escribe bajo los códigos es `READER`, en `web/app.js`; sirve cualquiera que tenga un lector compatible. Si tienes varias cuentas, pon `CLOUDFLARE_ACCOUNT_ID=…` en un archivo `.env`.
 - Para probarla con un celular: `node tools/build-sheet.js https://tu-direccion hoja.png` crea una hoja con un QR que abre tu app y un Trazo para leer.
 
 ## Resultados

@@ -2,6 +2,12 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "trazo",
   "compatibility_date": "2026-12-18",
+  "routes": [
+    { "pattern": "trazocode.com", "custom_domain": true },
+    { "pattern": "www.trazocode.com", "custom_domain": true }
+  ],
+  // The first address stays up: installed apps and printed sheets use it.
+  "workers_dev": true,
   // Static app only: no Worker script, no database, nothing stored on the server.
   "assets": { "directory": "./dist" }
 }
