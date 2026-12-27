@@ -10,7 +10,9 @@ Ningún código que encontré junta las cuatro cosas: que se dibuje a mano, que 
 |---|---|---|---|---|---|
 | QR (Denso Wave, ISO/IEC 18004) | Muy difícil | Poca | Sí | Sí, Reed-Solomon | Uso libre si se sigue la norma; el nombre es marca |
 | DataGlyphs (Xerox PARC) | No era su fin | Sin datos | Sí | Sí, Reed-Solomon | Patentes vencidas según Google Patents |
-| Claycode (2025) | No se menciona | Mucha | Sí | No: detecta con CRC y puede repetir el mensaje | No confirmado |
+| Claycode (2025) | No se menciona | Mucha | Sí | No: detecta con CRC y puede repetir el mensaje | Código visible, uso comercial restringido (MIT con Commons Clause) |
+| Pen code (2026) | Sí | Línea ondulada y rayas inclinadas hasta unos 15°; sin datos en superficies dobladas | Sí, 5 u 8 bytes | Sí, Reed-Solomon | Sí, MIT |
+| "A Hand-Drawn Barcode" (tesis, 2020) | Sí | Sin datos | Sí, 20 bits por barra | Propuesta en la tesis; su lector publicado no la incluye | Cuadernos y dibujos con CC BY 4.0 |
 | Artcodes y d-touch | Sí | Mucha | Muy pocos: identifican, no transportan texto | Suma de control | Proyectos académicos |
 | Meshtag (2015) | Sí | Sin datos | No: guarda una clave en su servidor | Sin redundancia, según comentarios | No: app propia |
 | DeepFormableTag (KAIST, 2021) | No, son patrones de color | Mucha | 36 bits | No | Código publicado |
@@ -28,9 +30,13 @@ Ningún código que encontré junta las cuatro cosas: que se dibuje a mano, que 
 
 **Meshtag.** Demuestra que se quería un código dibujable, y también el riesgo de depender de un servidor: su sitio tiene hoy el certificado caducado.
 
+**Pen code.** Es el proyecto activo más cercano que encontré, publicado el 11 de diciembre de 2026, dos semanas antes que Trazo. También usa rayas de 2 bits, corrige errores y se lee en el navegador del celular. Se dibuja una línea recta con rayas cruzadas: 35 para 5 caracteres o 51 para 8. Para una etiqueta corta pide menos rayas que Trazo, y su autor ya lo leyó con un celular real, algo que Trazo todavía no ha hecho. A cambio, no cabe un enlace. Los dos proyectos no se han comparado con las mismas fotos.
+
+**"A Hand-Drawn Barcode".** Tesis de máster de Daniel Klöck (Universidad de Alcalá, 2020). Cada barra es una línea vertical con hasta 20 rayas añadidas, una por bit, y la lee una red neuronal. Publicó dibujos a mano reunidos en un estudio con usuarios, algo que le falta a Trazo. En sus cuadernos, la red acierta el 97,2 % de los bits en 200 barras de prueba. Esto sale del repositorio: no pude leer el texto de la tesis.
+
 ## Qué tiene Trazo de nuevo
 
-La idea de codificar en la dirección de un trazo no es nueva. Lo que no encontré junto en ningún otro es:
+La idea de codificar en la dirección de un trazo no es nueva, y tampoco la de un código a mano con corrección de errores. Lo que no encontré junto en ningún otro es:
 
 - una malla sin marcas de localización, que se sigue de trazo en trazo;
 - ningún dato de cabecera: tamaño, nivel y orientación se deducen y se confirman con el CRC;
@@ -42,6 +48,9 @@ Esto no es una opinión legal. Antes de un uso comercial conviene una búsqueda 
 ## Fuentes
 
 - [Claycode: Stylable and Deformable 2D Scannable Codes](https://arxiv.org/abs/2505.08666)
+- [Licencia de Claycode](https://github.com/marcomaida/claycode/blob/main/LICENSE)
+- [Pen code](https://github.com/sparkyniner/pencode) y su [especificación](https://github.com/sparkyniner/pencode/blob/main/SPEC.md)
+- [Repositorio de "A Hand-Drawn Barcode"](https://github.com/dkk/Hand-Drawn-Barcode) y [referencia de la tesis](http://dx.doi.org/10.13140/RG.2.2.27264.87046)
 - [DeepFormableTag](https://arxiv.org/html/2206.08026)
 - [d-touch, CHI 2009](https://eprints.soton.ac.uk/270952/1/CHI09.pdf) y [Enabling hand-crafted visual markers at scale](https://nottingham-repository.worktribe.com/output/866369/enabling-hand-crafted-visual-markers-at-scale)
 - [DataGlyph en Wikipedia](https://en.wikipedia.org/wiki/DataGlyph), patentes [US5245165A](https://patents.google.com/patent/US5245165A/en) y [US5221833A](https://patents.google.com/patent/US5221833A/en)
