@@ -71,7 +71,7 @@ function create() {
   const info = $('info');
   try {
     symbol = encode($('text').value, { level: $('level').value, height: +$('shape').value || undefined });
-    $('art').innerHTML = toSVG(symbol, { ink: INK });
+    $('art').innerHTML = toSVG(symbol);
     const n = symbol.width * symbol.height;
     info.textContent = `${t('{0} × {1}: {2} strokes, {3} resistance.', symbol.width, symbol.height, n, NAMES[symbol.level])} `
       + (n <= 200 ? t('By hand, about {0} minutes.', Math.max(2, Math.round((n * 2) / 60))) : t('Better printed: that is a lot of strokes to draw.'));

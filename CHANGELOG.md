@@ -2,12 +2,9 @@
 
 While the version is below 1.0, the format may change, and codes made with one version might not be readable with the next.
 
-## Unreleased
-
-- Printed strokes are thicker (0.32 of a cell instead of 0.20) and the app draws codes in black instead of blue, so a code stands out more on a screen or next to a QR code. The format does not change: codes made before are read as always.
-
 ## Not released yet
 
+- Printed strokes are thicker (0.32 of a cell instead of 0.20) and the app draws codes in black instead of blue, so a code stands out more on a screen or next to a QR code. The format does not change: codes made before are read as always.
 - The lab page is in English, with Spanish available.
 - The site, the app and the lab open in English, and in Spanish only when the browser itself is in Spanish.
 
