@@ -1,4 +1,4 @@
-"""Trazo encoder and ideal-cell decoder, written only from ESPECIFICACION.md (draft 0.1).
+"""Trazo Code encoder and ideal-cell decoder, written only from ESPECIFICACION.md (draft 0.1).
 
 Bits are lists of 0/1 ints. Cells are strings of digits 0-3, row by row (spec section 2).
 Standard library only, except `unseal`. The Huffman table is read from Annex A of the spec, in ../docs.

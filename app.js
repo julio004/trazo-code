@@ -95,8 +95,8 @@ async function png() {
   $('save').hidden = false;
   $('save').onclick = async () => {
     const data = await png();
-    if (downloads) { try { await downloads.save({ filename: 'trazo.png', data }); } catch { /* the viewer declined */ } return; }
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(data), download: 'trazo.png' });
+    if (downloads) { try { await downloads.save({ filename: 'trazo-code.png', data }); } catch { /* the viewer declined */ } return; }
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(data), download: 'trazo-code.png' });
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
@@ -138,7 +138,7 @@ async function loop() {
       outline(hit, img.width, img.height);
       // Two equal readings in a row before trusting a live image.
       if (hit && (hit.sealed ?? hit.text) === last) {
-        showText($('scan'), hit.text ?? 'Código con contraseña. Ábrelo con la app Trazo.', `Leído: ${hit.width} × ${hit.height}`);
+        showText($('scan'), hit.text ?? 'Código con contraseña. Ábrelo con la app Trazo Code.', `Leído: ${hit.width} × ${hit.height}`);
         navigator.vibrate?.(60);
         await new Promise((r) => setTimeout(r, 900));
       }
@@ -174,7 +174,7 @@ async function readPhoto(file) {
   c.getContext('2d').putImageData(img, 0, 0);
   const hit = await decode(img, 4000);
   outline(hit, img.width, img.height);
-  if (hit) showText($('scan'), hit.text ?? 'Código con contraseña. Ábrelo con la app Trazo.', `Leído: ${hit.width} × ${hit.height}`);
+  if (hit) showText($('scan'), hit.text ?? 'Código con contraseña. Ábrelo con la app Trazo Code.', `Leído: ${hit.width} × ${hit.height}`);
   else $('scan').textContent = 'No encontré ningún código Trazo. Acércate más, evita reflejos y deja ver todo el código.';
 }
 $('photo').onchange = (e) => { if (e.target.files[0]) readPhoto(e.target.files[0]); e.target.value = ''; };
@@ -238,7 +238,7 @@ function check() {
     paint();
     const n = ink.length, hit = n >= 20 ? await decode(img, 700) : null;
     if (n !== ink.length) return;
-    if (hit) showText(box, hit.text ?? 'Código con contraseña. Ábrelo con la app Trazo.', `Leído con ${n} de ${total} trazos.`);
+    if (hit) showText(box, hit.text ?? 'Código con contraseña. Ábrelo con la app Trazo Code.', `Leído con ${n} de ${total} trazos.`);
     else box.textContent = `${n} de ${total} trazos. Todavía no se lee, sigue.`;
   }, 350);
 }

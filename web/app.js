@@ -377,12 +377,12 @@ function download(blob, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
-$('png').onclick = async () => download(await picture(), 'trazo.png');
-$('svg').onclick = () => download(new Blob([toSVG(symbol, { size: 1200 })], { type: 'image/svg+xml' }), 'trazo.svg');
+$('png').onclick = async () => download(await picture(), 'trazo-code.png');
+$('svg').onclick = () => download(new Blob([toSVG(symbol, { size: 1200 })], { type: 'image/svg+xml' }), 'trazo-code.svg');
 $('share').onclick = async () => {
-  const file = new File([await picture()], 'trazo.png', { type: 'image/png' });
-  if (!navigator.canShare?.({ files: [file] })) return download(file, 'trazo.png');
-  try { await navigator.share({ files: [file] }); } catch (e) { if (e?.name !== 'AbortError') download(file, 'trazo.png'); }
+  const file = new File([await picture()], 'trazo-code.png', { type: 'image/png' });
+  if (!navigator.canShare?.({ files: [file] })) return download(file, 'trazo-code.png');
+  try { await navigator.share({ files: [file] }); } catch (e) { if (e?.name !== 'AbortError') download(file, 'trazo-code.png'); }
 };
 $('keep').onclick = () => {
   const ok = remember({ ...forStorage(symbol.sealed ? symbol : { text: content }), format: 'Trazo', made: true });

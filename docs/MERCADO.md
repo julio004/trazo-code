@@ -1,4 +1,4 @@
-# Qué existe ya, y qué hueco llena Trazo
+# Qué existe ya, y qué hueco llena Trazo Code
 
 Revisión hecha en diciembre de 2026 a partir de fuentes públicas. Lo que no pude confirmar está dicho.
 
@@ -14,7 +14,7 @@ Ningún código que encontré junta las cuatro cosas: que se dibuje a mano, que 
 | Artcodes y d-touch | Sí | Mucha | Muy pocos: identifican, no transportan texto | Suma de control | Proyectos académicos |
 | Meshtag (2015) | Sí | Sin datos | No: guarda una clave en su servidor | Sin redundancia, según comentarios | No: app propia |
 | DeepFormableTag (KAIST, 2021) | No, son patrones de color | Mucha | 36 bits | No | Código publicado |
-| **Trazo** | **Sí** | **Mucha** | **Sí, unos 140 a 500 caracteres** | **Sí, código polar** | **Sí** |
+| **Trazo Code** | **Sí** | **Mucha** | **Sí, unos 140 a 500 caracteres** | **Sí, código polar** | **Sí** |
 
 ## Lo que aprendí de cada uno
 
@@ -37,7 +37,7 @@ La idea de codificar en la dirección de un trazo no es nueva. Lo que no encontr
 - decodificación blanda con código polar, que aprovecha cuán claro se ve cada trazo;
 - medidas y tolerancias pensadas para un lápiz.
 
-Esto no es una opinión legal. Antes de un uso comercial conviene una búsqueda formal de patentes y de la marca "Trazo", que no hice.
+Esto no es una opinión legal. Antes de un uso comercial conviene una búsqueda formal de patentes y de la marca "Trazo Code", que no hice.
 
 ## Fuentes
 

@@ -1,6 +1,6 @@
-# Trazo: especificación, borrador 0.1
+# Trazo Code: especificación, borrador 0.1
 
-Trazo es un código visual 2D hecho de trazos de lápiz. Cada celda de una malla lleva un trazo en una de cuatro direcciones: `—`, `/`, `|` o `\`. Este documento basta para escribir un codificador y un lector compatibles sin mirar el código de referencia.
+Trazo Code (en adelante, Trazo) es un código visual 2D hecho de trazos de lápiz. Cada celda de una malla lleva un trazo en una de cuatro direcciones: `—`, `/`, `|` o `\`. Este documento basta para escribir un codificador y un lector compatibles sin mirar el código de referencia.
 
 Las palabras DEBE, DEBERÍA y PUEDE tienen el sentido de RFC 2119. Mientras la versión sea menor que 1.0, el formato puede cambiar.
 

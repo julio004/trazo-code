@@ -1,8 +1,8 @@
-# Trazo
+# Trazo Code
 
 Un código visual 2D abierto, hecho de trazos de lápiz. Se imprime como un QR, se lee doblado o manchado, y se puede dibujar a mano.
 
-*Trazo is an open 2D code made of pen strokes. Every mark is both data and alignment, so it survives bending and stains and can be drawn by hand. The specification is in Spanish; code comments are in English.*
+*Trazo Code is an open 2D code made of pen strokes. Every mark is both data and alignment, so it survives bending and stains and can be drawn by hand. The specification is in Spanish; code comments are in English.*
 
 ![Las mismas fotos simuladas de Trazo y QR, impresos y a mano](docs/figuras/comparacion.png)
 

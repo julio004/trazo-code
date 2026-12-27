@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Trazo",
-  "short_name": "Trazo",
+  "name": "Trazo Code",
+  "short_name": "Trazo Code",
   "description": "Lee códigos Trazo y QR, y crea códigos que se imprimen o se dibujan a mano.",
   "lang": "es",
   "start_url": "./",

@@ -1,7 +1,7 @@
 {
   "name": "trazo-code",
   "version": "0.1.0",
-  "description": "Trazo: an open 2D code made of pen strokes. Every mark is both data and alignment, so it survives bending and can be drawn by hand.",
+  "description": "Trazo Code: an open 2D code made of pen strokes. Every mark is both data and alignment, so it survives bending and can be drawn by hand.",
   "type": "module",
   "license": "Apache-2.0",
   "exports": "./src/trazo.js",
@@ -26,7 +26,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/julio004/trazo.git"
+    "url": "git+https://github.com/julio004/trazo-code.git"
   },
-  "homepage": "https://github.com/julio004/trazo#readme"
+  "homepage": "https://github.com/julio004/trazo-code#readme"
 }
