@@ -1,123 +1,129 @@
 # Trazo Code
 
-Un código visual 2D abierto, hecho de trazos de lápiz. Se imprime como un QR, se lee doblado o manchado, y se puede dibujar a mano.
+**English** · [Español](README.es.md)
 
-*Trazo Code is an open 2D code made of pen strokes. Every mark is both data and alignment, so it survives bending and stains and can be drawn by hand. The specification is in Spanish; code comments are in English.*
+An open 2D code made of pen strokes. It prints like a QR, is designed to be read when bent or stained, and can be drawn by hand. *Trazo* is Spanish for "stroke".
 
-![Las mismas fotos simuladas de Trazo y QR, impresos y a mano](docs/figuras/comparacion.png)
+![The same simulated photos of Trazo and QR, printed and hand-drawn](docs/figuras/comparacion.png)
 
-*Filas: Trazo impreso, QR impreso, Trazo a mano, QR a mano. Columnas: normal, inclinado, cilindro, arrugado, tela, mancha.*
+*Rows: printed Trazo, printed QR, hand-drawn Trazo, hand-drawn QR. Columns: plain, tilted, cylinder, crumpled, cloth, stain.*
 
-**Estado: borrador 0.1.** Probado con fotos simuladas, todavía no con fotos reales. El formato puede cambiar.
+**Status: draft 0.1.** Tested with simulated photos, not yet with real ones. The format may change.
+
+The specification, the market study and the app's interface are in Spanish for now. Code comments are in English.
+
+## How it works
+
+Every cell of a grid holds one stroke in one of four directions, `—`, `/`, `|` or `\`, which is two bits. There are no corner markers and no header: each stroke is both data and alignment, so the reader follows the surface from stroke to stroke. A polar code corrects errors and a 24-bit checksum rejects wrong reads.
 
 ## App
 
-La app de `web/` lee códigos Trazo y QR con la cámara o desde imágenes guardadas, y crea códigos Trazo, con contraseña si se quiere. Se instala desde el navegador y funciona sin conexión. Las imágenes y los códigos guardados no salen del dispositivo.
+The app in `web/` reads Trazo and QR codes with the camera or from saved images, and creates Trazo codes, with a password if you want one. It installs from the browser and works offline. Images and saved codes never leave the device.
 
-- `npm install` y `npm run web` arman `dist/`, que sirve en cualquier alojamiento estático con HTTPS. `npm run deploy` lo sube a Cloudflare.
-- Para publicarla en tu cuenta, cambia `name` en `wrangler.jsonc`. Si tienes varias cuentas, pon `CLOUDFLARE_ACCOUNT_ID=…` en un archivo `.env`.
-- Para probarla con un celular: `node tools/build-sheet.js https://tu-direccion hoja.png` crea una hoja con un QR que abre tu app y un Trazo para leer.
+- `npm install` and `npm run web` build `dist/`, which works on any static host with HTTPS. `npm run deploy` uploads it to Cloudflare.
+- To publish it on your own account, change `name` in `wrangler.jsonc`. If you have several accounts, put `CLOUDFLARE_ACCOUNT_ID=…` in a `.env` file.
+- To try it on a phone, `node tools/build-sheet.js https://your-address sheet.png` makes a sheet with a QR that opens your app and a Trazo to read.
 
-## Resultados
+## Results
 
-1350 fotos simuladas por cada código, con la misma área impresa, el mismo daño y la misma cámara. Cada fila promedia cinco grados de dificultad, de leve a extrema.
+1350 simulated photos per code, with the same printed area, the same damage and the same camera. Each row averages five levels of difficulty, from mild to extreme.
 
-| Prueba | Trazo | QR |
+| Test | Trazo | QR |
 |---|---|---|
-| Curvado en un cilindro | 100 % | 24 % |
-| Tela ondulada | 80 % | 0 % |
-| Papel arrugado | 85 % | 11 % |
-| Todo junto | 85 % | 12 % |
-| Mancha encima | 96 % | 47 % |
-| Dibujado a mano | 41 % | 21 % |
-| Desenfoque | 85 % | 66 % |
-| Inclinación | 89 % | 75 % |
-| Muy pequeño en la foto | 95 % | 87 % |
-| **Media** | **84 %** | **38 %** |
+| Bent around a cylinder | 100% | 24% |
+| Wavy cloth | 80% | 0% |
+| Crumpled paper | 85% | 11% |
+| All of it together | 85% | 12% |
+| Stained | 96% | 47% |
+| Drawn by hand | 41% | 21% |
+| Blur | 85% | 66% |
+| Tilt | 89% | 75% |
+| Very small in the photo | 95% | 87% |
+| **Average** | **84%** | **38%** |
 
-Cómo se midió:
+How it was measured:
 
-- El QR cuenta como leído si acierta **cualquiera** de tres lectores (ZXing-C++, jsQR, OpenCV) en **cualquiera** de dos niveles (M o H). Trazo usó un solo nivel, H, y su lector.
-- Las fotos finales usan una semilla distinta de la que sirvió para ajustar el lector. Los textos y el simulador son los mismos.
-- A mano, con un error de 0,5 mm por punta en un cuadrado de 6 cm: Trazo 87 %, QR 20 %. Con 0,7 mm Trazo baja a 17 %, y con 0,9 mm ninguno se lee.
-- Pequeño y deformado a la vez (18 fotos por caso, curvado, arrugado, ondulado o manchado): con 65 px por lado Trazo se lee entre el 94 % y el 100 % de las veces, y con 55 px entre el 61 % y el 100 %. El QR a 65 px: 0 % curvado, arrugado u ondulado y 56 % manchado.
-- Dibujado pequeño aguanta peor, porque el error de la mano no se encoge. Con 0,4 mm de error: 6 cm 100 %, 5 cm 89 %, 4 cm 50 %, 3 cm 0 %.
-- Lecturas falsas: ninguna en 500 imágenes trampa (mallas de trazos al azar, texto y rayados).
+- A QR counts as read if **any** of three readers (ZXing-C++, jsQR, OpenCV) gets it right at **either** of two levels (M or H). Trazo used a single level, H, and its own reader.
+- The final photos use a different seed from the one used to tune the reader. The texts and the simulator are the same.
+- By hand, with an error of 0.5 mm per stroke end in a 6 cm square: Trazo 87%, QR 20%. At 0.7 mm Trazo drops to 17%, and at 0.9 mm neither is read.
+- Small and deformed at once (18 photos per case; bent, crumpled, wavy or stained): at 65 px per side Trazo is read 94% to 100% of the time, and at 55 px 61% to 100%. QR at 65 px: 0% bent, crumpled or wavy, and 56% stained.
+- Small drawings hold up worse, because the error of the hand does not shrink. With 0.4 mm of error: 6 cm 100%, 5 cm 89%, 4 cm 50%, 3 cm 0%.
+- False reads: none in 500 trap images (grids of random strokes, text and hatching).
 
-Los datos por grado están en `docs/data/`.
+The data for each level is in `docs/data/`.
 
-### Tatuajes (simulado)
+### Tattoos (simulated)
 
-![Tatuajes simulados con tinta cada vez más ensanchada: Trazo y QR](docs/figuras/tatuaje.png)
+![Simulated tattoos with ink that spreads more and more: Trazo and QR](docs/figuras/tatuaje.png)
 
-*Filas: Trazo `hola` de 5 cm, Trazo con enlace de 6 cm, QR con enlace de 6 cm. Columnas: cada línea ensanchada 0,3, 1, 1,5 y 2 mm en total. Brazo quieto.*
+*Rows: a 5 cm Trazo of `hola`, a 6 cm Trazo with a link, a 6 cm QR with a link. Columns: each line widened by 0.3, 1, 1.5 and 2 mm in total. Arm held still.*
 
-Antebrazo, tinta que se ensancha y pierde contraste, vello e imprecisión del tatuador; 16 fotos por caso. No encontré mediciones publicadas de cuánto se ensancha una línea en milímetros, así que se prueba un rango.
+A forearm, ink that spreads and fades, hair, and an imprecise tattooist; 16 photos per case. I found no published measurements of how many millimetres a line spreads, so a range is tested.
 
-| Ensanchamiento de cada línea | Casilla mínima | `hola` (nivel M) | Enlace corto (nivel M) |
+| Spread of each line | Smallest cell | `hola` (level M) | Short link (level M) |
 |---|---|---|---|
-| Hasta 1 mm | 5 mm | 4 cm | 5 cm |
-| Hasta 1,5 mm | 6 mm | 5 cm | 6 cm |
-| Hasta 2 mm | 8 mm | 6 cm | 8 cm |
+| Up to 1 mm | 5 mm | 4 cm | 5 cm |
+| Up to 1.5 mm | 6 mm | 5 cm | 6 cm |
+| Up to 2 mm | 8 mm | 6 cm | 8 cm |
 
-A esos tamaños Trazo se leyó entre el 94 % y el 100 % de las veces. Con el brazo quieto y un tatuador muy preciso, el QR en su mejor tamaño (de 4 a 8 cm) y nivel pasó de 94–100 % con tinta recién curada a 69 % o menos con 1 mm, y a 6 % o menos con 1,5 mm. Con la piel que se tuerce al posar, el QR no pasó del 19 %; esa condición lo perjudica mucho, así que la comparación justa es la del brazo quieto. No se probó un QR dibujado más fino a propósito para compensar, ni piel real. El formato es un borrador: **no lo tatúes hasta la versión 1.0**.
+At those sizes Trazo was read 94% to 100% of the time. With the arm still and a very precise tattooist, QR at its best size (4 to 8 cm) and level went from 94–100% with freshly healed ink to 69% or less at 1 mm, and to 6% or less at 1.5 mm. With skin that twists while posing, QR never passed 19%; that condition hurts it a lot, so the fair comparison is the one with the arm still. Neither real skin nor a QR drawn thinner on purpose to compensate was tested. The format is a draft: **do not tattoo it before version 1.0**.
 
 ```sh
-node bench/tattoo.js --seed 5          # piel que se tuerce un poco al posar
-node bench/tattoo.js --seed 6 --calm   # brazo quieto, mejor caso para QR
+node bench/tattoo.js --seed 5          # skin that twists a little while posing
+node bench/tattoo.js --seed 6 --calm   # arm held still, the best case for QR
 ```
 
-## Límites
+## Limits
 
-- **Ninguna cámara lo lee de fábrica.** Hace falta esta app o una que incluya el lector. Es la gran ventaja del QR.
-- **Caben de 140 a 500 caracteres** según el nivel. Un QR grande admite miles.
-- **No es secreto.** No se lee a simple vista, pero cualquiera con un lector puede leerlo. Para que sea secreto, usa la contraseña opcional: `seal(texto, contraseña)` y `unseal(leido.sealed, contraseña)`, con AES-256-GCM. Añade unos 130 trazos en nivel M, y resiste solo lo que resista la contraseña.
-- **El simulador no es el mundo real.** Faltan reflejos, compresión de cámara, bolígrafos que fallan y manos de verdad.
+- **No camera reads it out of the box.** You need this app or one that includes the reader. This is QR's big advantage.
+- **It holds 140 to 500 characters**, depending on the level. A large QR holds thousands.
+- **It is not secret.** You cannot read it at a glance, but anyone with a reader can. To make it secret, use the optional password: `seal(text, password)` and `unseal(hit.sealed, password)`, with AES-256-GCM. It adds about 130 strokes at level M, and it is only as strong as the password.
+- **The simulator is not the real world.** Glare, camera compression, failing pens and real hands are missing.
 
-## Usarlo
+## Use it
 
 ```js
 import { encode, toSVG, read } from './src/trazo.js';
 
-const symbol = encode('https://example.org', { level: 'H' }); // L, M, H o X
+const symbol = encode('https://example.org', { level: 'H' }); // L, M, H or X
 const svg = toSVG(symbol);
 
-const hit = read(imageData); // ImageData de un canvas o de la cámara
+const hit = read(imageData); // ImageData from a canvas or the camera
 if (hit) console.log(hit.text);
 ```
 
-Sin dependencias. El laboratorio necesita un servidor web, porque usa módulos:
+No dependencies. The lab page needs a web server, because it uses modules:
 
 ```sh
 python -m http.server 8000
 ```
 
-## Contenido
+## Contents
 
-| Ruta | Qué es |
+| Path | What it is |
 |---|---|
-| `docs/ESPECIFICACION.md` | El estándar completo |
-| `docs/vectores.json`, `docs/vectores-clave.json` | 21 vectores de prueba, y 3 con contraseña |
-| `docs/MERCADO.md` | Qué existe ya y en qué se distingue Trazo |
-| `src/` | Codificador, lector y dibujo en JavaScript |
-| `python/trazo.py` | Segunda implementación, escrita solo a partir de la especificación. No lee fotos |
-| `web/` | App instalable para leer y crear |
-| `index.html`, `app.js` | Laboratorio: dibujar, deformar y comparar con QR |
-| `bench/` | Simulador, comparación con QR y prueba de tatuajes |
+| `docs/ESPECIFICACION.md` | The full specification (in Spanish) |
+| `docs/vectores.json`, `docs/vectores-clave.json` | 21 test vectors, and 3 with a password |
+| `docs/MERCADO.md` | What already exists and how Trazo differs (in Spanish) |
+| `src/` | Encoder, reader and drawing in JavaScript |
+| `python/trazo.py` | A second implementation, written only from the specification. It does not read photos |
+| `web/` | Installable app to read and create codes |
+| `index.html`, `app.js` | Lab: draw, deform and compare with QR |
+| `bench/` | Simulator, comparison with QR and tattoo test |
 
 ```sh
-npm install      # solo para pruebas y comparación
+npm install      # only for tests and benchmarks
 npm test
 node bench/run.js --trials 30 --seed 77
-python python/trazo.py   # los vectores con contraseña necesitan `cryptography`
+python python/trazo.py   # the password vectors need `cryptography`
 ```
 
-La comparación necesita además Python con `opencv-python`, y toma la fuente Arial de Windows.
+The comparison also needs Python with `opencv-python`, and uses the Arial font from Windows.
 
-## Colaborar
+## Contributing
 
-Lo que más ayuda ahora son fotos reales que no se lean: abre un issue con la imagen y el texto que contiene. Si cambias el formato, actualiza también la especificación, los vectores y la versión en Python.
+What helps most right now is real photos that fail to read: open an issue with the picture and the text it holds. If you change the format, also update the specification, the vectors and the Python version.
 
-## Licencia
+## License
 
-Código: Apache 2.0, que incluye concesión de patentes de quienes contribuyan. Especificación y documentos (`docs/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). La app publicada incluye jsQR (Apache 2.0) y la fuente Atkinson Hyperlegible Next (OFL 1.1). "QR Code" es marca registrada de DENSO WAVE INCORPORATED.
+Code: Apache 2.0, which includes a patent grant from contributors. Specification and documents (`docs/`): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The published app includes jsQR (Apache 2.0) and the Atkinson Hyperlegible Next font (OFL 1.1). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
