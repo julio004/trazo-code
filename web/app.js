@@ -438,7 +438,7 @@ addEventListener('appinstalled', () => { $('install').hidden = true; });
 $('install').onclick = async () => { $('install').hidden = true; await prompt?.prompt(); prompt = null; };
 
 if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('sw.js').then((reg) => {
+  navigator.serviceWorker.register('../sw.js').then((reg) => {
     const offer = () => { if (reg.waiting && navigator.serviceWorker.controller) $('update').hidden = false; };
     offer();
     reg.addEventListener('updatefound', () => reg.installing?.addEventListener('statechange', offer));
@@ -460,4 +460,9 @@ async function received() { // pictures shared from another app, left by the ser
 $('idleArt').innerHTML = `<path d="${lines(strokes(encode('hola', { level: 'L' })).filter((s) => s.x1 < 5 && s.x2 < 5 && s.y1 < 5 && s.y2 < 5))}" stroke-width=".22"/>`;
 make();
 fromHash();
+if (new URLSearchParams(location.search).has('camera')) { // from the home page: whoever finds a code wants to read it
+  history.replaceState(null, '', './#leer');
+  show('leer');
+  startCamera();
+}
 received().catch(() => { $('status').textContent = t('The shared picture did not arrive. Choose it from here.'); });

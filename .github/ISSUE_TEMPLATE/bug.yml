@@ -1,0 +1,18 @@
+name: Problem / Problema
+description: Something in the app, the library, the site or the specification is wrong.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened and what you expected / Qué pasó y qué esperabas
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to repeat it / Cómo repetirlo
+  - type: input
+    id: where
+    attributes:
+      label: Browser or Node version, and device / Navegador o versión de Node, y dispositivo

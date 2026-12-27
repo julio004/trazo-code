@@ -5,3 +5,4 @@ dist/
 .claude/
 .env*
 .dev.vars*
+.build-test/

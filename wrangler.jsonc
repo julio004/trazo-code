@@ -8,6 +8,6 @@
   ],
   // The first address stays up: installed apps and printed sheets use it.
   "workers_dev": true,
-  // Static app only: no Worker script, no database, nothing stored on the server.
-  "assets": { "directory": "./dist" }
+  // Static files only: no Worker script, no database, nothing stored on the server.
+  "assets": { "directory": "./dist", "not_found_handling": "404-page" }
 }

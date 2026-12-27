@@ -2,6 +2,10 @@
 
 [English](README.md) · **Español**
 
+[![Trazo Code, el código 2D abierto que se dibuja a mano](site/img/social.png)](https://trazocode.com/es/)
+
+**[Pruébalo en trazocode.com](https://trazocode.com/es/)** · [Especificación](docs/ESPECIFICACION.md) · [Comparación con otros códigos](docs/MERCADO.md) · [Colaborar](CONTRIBUTING.md)
+
 Un código visual 2D abierto, hecho de trazos de lápiz. Se imprime como un QR, se lee doblado o manchado, y se puede dibujar a mano.
 
 ![Las mismas fotos simuladas de Trazo y QR, impresos y a mano](docs/figuras/comparacion.png)
@@ -16,7 +20,7 @@ Un código visual 2D abierto, hecho de trazos de lápiz. Se imprime como un QR, 
 
 La app de `web/`, en español e inglés, lee códigos Trazo y QR con la cámara o desde imágenes guardadas, y crea códigos Trazo, con contraseña si se quiere. Se instala desde el navegador y funciona sin conexión. Las imágenes y los códigos guardados no salen del dispositivo. Debajo de cada código escribe `trazocode.com`, para que quien lo encuentre sepa dónde leerlo; se puede quitar.
 
-- `npm install` y `npm run web` arman `dist/`, que sirve en cualquier alojamiento estático con HTTPS. `npm run deploy` lo sube a Cloudflare.
+- `npm install` y `npm run web` arman el sitio y la app en `dist/`, que sirve en cualquier alojamiento estático con HTTPS. `npm run deploy` lo sube a Cloudflare.
 - Para publicarla en tu cuenta, cambia `name` y quita `routes` en `wrangler.jsonc`. La dirección que se escribe bajo los códigos es `READER`, en `web/app.js`; sirve cualquiera que tenga un lector compatible. Si tienes varias cuentas, pon `CLOUDFLARE_ACCOUNT_ID=…` en un archivo `.env`.
 - Para probarla con un celular: `node tools/build-sheet.js https://tu-direccion hoja.png` crea una hoja con un QR que abre tu app y un Trazo para leer.
 
@@ -79,7 +83,8 @@ node bench/tattoo.js --seed 6 --calm   # brazo quieto, mejor caso para QR
 ## Usarlo
 
 ```js
-import { encode, toSVG, read } from './src/trazo.js';
+// npm install github:julio004/trazo-code
+import { encode, toSVG, read } from 'trazo-code';
 
 const symbol = encode('https://example.org', { level: 'H' }); // L, M, H o X
 const svg = toSVG(symbol, { label: 'lector.example.org' }); // label: dónde se lee, opcional
@@ -104,6 +109,7 @@ python -m http.server 8000
 | `src/` | Codificador, lector y dibujo en JavaScript |
 | `python/trazo.py` | Segunda implementación, escrita solo a partir de la especificación. No lee fotos |
 | `web/` | App instalable para leer y crear |
+| `site/`, `tools/site.js` | Portada de trazocode.com, y el generador de sus páginas, `llms.txt` y mapa del sitio |
 | `index.html`, `app.js` | Laboratorio: dibujar, deformar y comparar con QR |
 | `bench/` | Simulador, comparación con QR y prueba de tatuajes |
 
@@ -118,7 +124,7 @@ La comparación necesita además Python con `opencv-python`, y toma la fuente Ar
 
 ## Colaborar
 
-Lo que más ayuda ahora son fotos reales que no se lean: abre un issue con la imagen y el texto que contiene. Si cambias el formato, actualiza también la especificación en los dos idiomas, los vectores y la versión en Python.
+Lo que más ayuda ahora son fotos reales, sobre todo las que no se lean: [envía una](https://github.com/julio004/trazo-code/issues/new?template=photo.yml). [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés) explica el resto, y [CHANGELOG.md](CHANGELOG.md) lista los cambios.
 
 ## Licencia
 

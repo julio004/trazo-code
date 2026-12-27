@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Read or create a code
+    url: https://trazocode.com
+    about: The app works in the browser, with nothing to install.
+  - name: Specification
+    url: https://trazocode.com/specification/
+    about: Everything about the format.

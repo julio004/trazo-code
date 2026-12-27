@@ -1,0 +1,53 @@
+name: Real photo / Foto real
+description: A photo of a Trazo Code, read or not. The most useful contribution right now. / Una foto de un Trazo Code, se haya leído o no.
+labels: [photo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. This is public: leave out faces, addresses and private codes. Write in English or Spanish.
+        Gracias. Esto es público: evita caras, direcciones y códigos privados. Escribe en español o en inglés.
+  - type: textarea
+    id: photo
+    attributes:
+      label: Photo / Foto
+      description: Drag the original picture here, without cropping or editing. / Arrastra aquí la imagen original, sin recortar ni editar.
+    validations:
+      required: true
+  - type: input
+    id: text
+    attributes:
+      label: Text it holds / Texto que contiene
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result / Resultado
+      options:
+        - Not read / No se leyó
+        - Read, but slowly or with difficulty / Se leyó, pero lento o con dificultad
+        - Read / Se leyó
+        - Read the wrong text / Leyó otro texto
+    validations:
+      required: true
+  - type: dropdown
+    id: made
+    attributes:
+      label: How it was made / Cómo se hizo
+      options:
+        - Printed / Impreso
+        - Drawn by hand / Dibujado a mano
+        - On a screen / En una pantalla
+        - Other / Otro
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone and browser / Celular y navegador
+      placeholder: Pixel 9, Chrome
+  - type: textarea
+    id: more
+    attributes:
+      label: Surface, size, pen, light… / Superficie, tamaño, bolígrafo, luz…

@@ -1,0 +1,35 @@
+// Facts shown on the home page. test/site.test.js checks the figures against the README.
+export const RESULTS = [ // [English, Spanish, Trazo %, QR %], simulated photos
+  ['Bent around a cylinder', 'Doblado en un cilindro', 100, 24],
+  ['Stained', 'Manchado', 96, 47],
+  ['Very small in the photo', 'Muy pequeño en la foto', 95, 87],
+  ['Tilt', 'Inclinado', 89, 75],
+  ['Crumpled paper', 'Papel arrugado', 85, 11],
+  ['Blur', 'Desenfocado', 85, 66],
+  ['All of it together', 'Todo junto', 85, 12],
+  ['Wavy cloth', 'Tela con ondas', 80, 0],
+  ['Drawn by hand', 'Dibujado a mano', 41, 21],
+];
+
+export const FAQ = [ // [[question, answer] in English, the same in Spanish]
+  [['What is Trazo Code?', 'Trazo Code is an open 2D code, like a QR code, made of pen strokes. Every cell of a grid holds one short stroke in one of four directions, and each direction stands for two bits. It can be printed or drawn by hand, and it holds links and short text.'],
+    ['¿Qué es Trazo Code?', 'Trazo Code es un código 2D abierto, como un QR, hecho de trazos. Cada casilla de una malla lleva un trazo corto en una de cuatro direcciones, y cada dirección vale dos bits. Se imprime o se dibuja a mano, y guarda enlaces y textos cortos.']],
+  [['Can my phone read it?', 'Not with the camera app alone. Open trazocode.com in the browser and tap Read a code; there is nothing to install. That address is written under every code so that anyone can find the reader.'],
+    ['¿Lo lee mi celular?', 'No con la app de cámara sola. Abre trazocode.com en el navegador y toca Leer un código; no hay que instalar nada. Esa dirección va escrita debajo de cada código para que cualquiera encuentre el lector.']],
+  [['Is it better than a QR code?', 'It depends on the use. In our simulated photos Trazo Code is read more often than QR when the surface is bent, crumpled or stained, and it is easier to draw by hand. QR is better when every phone must read it without help, or when you need to store thousands of characters.'],
+    ['¿Es mejor que un QR?', 'Depende del uso. En nuestras fotos simuladas, Trazo Code se lee más veces que el QR cuando la superficie está doblada, arrugada o manchada, y es más fácil de dibujar a mano. El QR es mejor si cualquier celular debe leerlo sin ayuda o si hay que guardar miles de caracteres.']],
+  [['Has it been tested with real phones?', 'Not in a measured way yet. Every figure on this site comes from simulated photos. Real photos, above all the ones that fail, are the most useful contribution right now.'],
+    ['¿Se ha probado con celulares reales?', 'Todavía no de forma medida. Todas las cifras de este sitio salen de fotos simuladas. Las fotos reales, sobre todo las que fallan, son hoy la ayuda más útil.']],
+  [['How much text does it hold?', 'About 140 to 500 characters, depending on the level of error correction. A short word takes about 60 strokes at the medium level.'],
+    ['¿Cuánto texto cabe?', 'De unos 140 a 500 caracteres, según el nivel de corrección de errores. Una palabra corta pide unos 60 trazos en el nivel medio.']],
+  [['Is it free?', 'Yes, also for commercial use. The code is under the Apache 2.0 license and the specification under CC BY 4.0. There are no fees and no registration.'],
+    ['¿Es gratis?', 'Sí, también para uso comercial. El código tiene licencia Apache 2.0 y la especificación CC BY 4.0. No hay cuotas ni registro.']],
+  [['Is the content secret?', 'No. People cannot read it at a glance, but anyone with a reader can. If it must be secret, add a password when you create it: the content is then encrypted with AES-256-GCM.'],
+    ['¿El contenido es secreto?', 'No. A simple vista no se entiende, pero cualquiera con un lector puede leerlo. Si debe ser secreto, ponle una contraseña al crearlo: el contenido se cifra con AES-256-GCM.']],
+  [['Do you see what I read or create?', 'No. Codes are read and created on your device, and pictures never leave it. There are no accounts, no cookies and no tracking.'],
+    ['¿Ustedes ven lo que leo o creo?', 'No. Los códigos se leen y se crean en tu dispositivo, y las imágenes no salen de él. No hay cuentas, cookies ni seguimiento.']],
+  [['What if trazocode.com disappears?', 'The data is inside the code, not on a server. The reader is open source, so anyone can publish another one, and the app keeps working offline once installed.'],
+    ['¿Y si trazocode.com desaparece?', 'Los datos están dentro del código, no en un servidor. El lector es de código abierto, así que cualquiera puede publicar otro, y la app instalada sigue funcionando sin conexión.']],
+  [['Can I get one as a tattoo?', 'Wait for version 1.0. The format is still a draft and may change, and a code made today might not be readable later.'],
+    ['¿Me lo puedo tatuar?', 'Espera a la versión 1.0. El formato todavía es un borrador y puede cambiar: un código hecho hoy podría no leerse después.']],
+];

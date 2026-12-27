@@ -1,0 +1,115 @@
+<section class="hero">
+  <div class="words">
+    <h1>[[A code you can draw by hand||Un código que se dibuja a mano]]</h1>
+    <p class="lead">[[Trazo Code is an open 2D code made of pen strokes. It prints like a QR, is designed to be read when bent or stained, and takes only a pen to make.||Trazo Code es un código 2D abierto hecho de trazos. Se imprime como un QR, está pensado para leerse doblado o manchado, y basta un bolígrafo para hacerlo.]]</p>
+    <div class="acts"><a class="go" href="{{base}}app/?camera">[[Read a code||Leer un código]]</a><a class="alt" href="{{base}}app/#crear">[[Create one||Crear uno]]</a></div>
+    <p class="found">[[Found one somewhere? Tap Read a code and point your camera at it. Nothing to install.||¿Encontraste uno? Toca Leer un código y apunta con la cámara. No hay que instalar nada.]]</p>
+  </div>
+  <div class="sheet">
+    <div id="sheet">{{hand}}</div>
+    <div class="write"><label for="word">[[Write something and watch it become strokes||Escribe algo y míralo convertirse en trazos]]</label><input id="word" value="hola" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false"><output id="count" for="word" data-t="[[{n} strokes||{n} trazos]]">{{count}} [[strokes||trazos]]</output></div>
+  </div>
+</section>
+
+<section class="band" id="bend">
+  <h2>[[Bend it until it breaks||Dóblalo hasta que falle]]</h2>
+  <p class="intro">[[Your browser is taking these photos now: the same paper, the same damage, one Trazo and one QR of the same size. Then it tries to read both.||Tu navegador toma estas fotos ahora mismo: el mismo papel, el mismo daño, un Trazo y un QR del mismo tamaño. Después intenta leer los dos.]]</p>
+  <div class="lab">
+    <figure><canvas id="pT" width="493" height="493" role="img" aria-label="[[Simulated photo of a Trazo Code||Foto simulada de un Trazo Code]]"></canvas><figcaption><b>Trazo</b><span class="says" id="sT"></span></figcaption></figure>
+    <figure><canvas id="pQ" width="493" height="493" role="img" aria-label="[[Simulated photo of a QR code||Foto simulada de un código QR]]" data-n="{{qrSize}}" data-d="{{qrPath}}"></canvas><figcaption><b>QR</b><span class="says" id="sQ"></span></figcaption></figure>
+    <div class="knobs" id="knobs" data-yes="[[Read||Leído]]" data-no="[[Not read||No se lee]]" data-fail="[[The live test could not start in this browser. The figures below come from the same simulator.||La prueba en vivo no pudo arrancar en este navegador. Las cifras de abajo salen del mismo simulador.]]">
+      <fieldset><legend>[[What happens to the paper||Qué le pasa al papel]]</legend>
+        <label><input type="radio" name="kind" value="bend" checked><span>[[Bottle||Botella]]</span></label>
+        <label><input type="radio" name="kind" value="wave"><span>[[Cloth||Tela]]</span></label>
+        <label><input type="radio" name="kind" value="crumple"><span>[[Crumpled||Arrugado]]</span></label>
+        <label><input type="radio" name="kind" value="stain"><span>[[Stain||Mancha]]</span></label>
+      </fieldset>
+      <label for="amount">[[How much||Cuánto]]</label>
+      <input type="range" id="amount" min="0" max="100" value="65">
+      <button type="button" id="again">[[Take another photo||Tomar otra foto]]</button>
+      <p class="small">[[A simulation, not a real camera. The QR is read by your system's reader if the browser offers one, or by jsQR; another QR reader may do better.||Es una simulación, no una cámara real. El QR lo lee el lector de tu sistema si el navegador lo ofrece, o jsQR; otro lector de QR puede hacerlo mejor.]]</p>
+    </div>
+  </div>
+</section>
+
+<section class="band paper" id="how">
+  <h2>[[How it works||Cómo funciona]]</h2>
+  <div class="three">
+    <div><svg viewBox="0 0 8 4" aria-hidden="true"><g class="pen"><path d="M.7 1.2h1.4M3 1.7l1-1M4.9 .7l1 1M7.3 .5v1.4"/></g><g class="bits"><text x="1.4" y="3.4">00</text><text x="3.5" y="3.4">01</text><text x="5.4" y="3.4">10</text><text x="7.3" y="3.4">11</text></g></svg>
+      <h3>[[Four directions, two bits||Cuatro direcciones, dos bits]]</h3><p>[[Each square holds one stroke: flat, rising, falling or upright. That is the whole alphabet.||Cada casilla lleva un trazo: acostado, subiendo, bajando o de pie. Ese es todo el alfabeto.]]</p></div>
+    <div><svg viewBox="0 0 8 4" aria-hidden="true"><path class="path" d="M1 2.6C2.2 .6 3.4 .9 4 1.9S6 3.4 7 1.3"/><g class="pen"><path d="M.6 2.6h.8M1.9 1.6l.6-.7M3.1 .9l.7.7M4.4 2v.9M5.5 2.8h.8M6.8 1.6l.5-.7"/></g></svg>
+      <h3>[[No corners to find||Sin esquinas que buscar]]</h3><p>[[A QR needs its three big squares. Here every stroke also shows the way to the next one, so the reader can follow a surface that curves.||Un QR necesita sus tres cuadros grandes. Aquí cada trazo indica también dónde está el siguiente, y el lector puede seguir una superficie curva.]]</p></div>
+    <div><svg viewBox="0 0 8 4" aria-hidden="true"><g class="pen"><path d="M.6 .9h.8M2 1.3l.7-.8M6.4 .5v.8M.7 2.2l.7.7M6.2 2.6l.7-.7M7.4 .6v.7M7.2 2.6h.6M.7 3.6h.7M2.2 3.2v.7M6.4 3.5h.7"/></g><circle class="blot" cx="4.2" cy="2" r="1.45"/></svg>
+      <h3>[[It repairs what is missing||Repara lo que falta]]</h3><p>[[A polar code rebuilds strokes that are covered or badly drawn, and a 24-bit checksum rejects wrong readings.||Un código polar reconstruye los trazos tapados o mal dibujados, y una suma de control de 24 bits rechaza las lecturas equivocadas.]]</p></div>
+  </div>
+  <p class="more"><a href="{{base}}[[specification/||es/especificacion/]]">[[Read the full specification||Leer la especificación completa]]</a></p>
+</section>
+
+<section class="band" id="compare">
+  <h2>[[Trazo and QR, side by side||Trazo y QR, lado a lado]]</h2>
+  <div class="versus">
+    <div>
+      <p class="key"><b class="kt">Trazo</b> <b class="kq">QR</b> [[Share of photos that were read||Porcentaje de fotos leídas]]</p>
+      <div class="bars">{{bars}}</div>
+      <p class="small">[[1350 simulated photos per code, not real ones; same printed area, damage and camera. A QR counts as read if any of three readers gets it, at either of two levels.||1350 fotos simuladas por código, no reales; misma área impresa, mismo daño y misma cámara. El QR cuenta como leído si lo logra cualquiera de tres lectores, en cualquiera de dos niveles.]] <a href="{{repo}}#results">[[Method and data||Método y datos]]</a></p>
+    </div>
+    <div class="when">
+      <h3>[[Choose Trazo when||Elige Trazo si]]</h3>
+      <ul><li>[[you will draw it with a pen||lo vas a dibujar a mano]]</li><li>[[it goes on something round, soft or wrinkled||va sobre algo redondo, blando o arrugado]]</li><li>[[part of it may get dirty or covered||una parte puede ensuciarse o taparse]]</li></ul>
+      <h3>[[Choose QR when||Elige QR si]]</h3>
+      <ul><li>[[every phone must read it with no help||cualquier celular debe leerlo sin ayuda]]</li><li>[[you need more than about 500 characters||necesitas más de unos 500 caracteres]]</li><li>[[you need a finished, proven standard today||necesitas hoy un estándar terminado y probado]]</li></ul>
+      <p><a href="{{base}}[[comparison/||es/comparacion/]]">[[How it compares with other codes||Cómo se compara con otros códigos]]</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="uses">
+  <figure><img src="{{base}}img/bottle.webp" width="640" height="640" loading="lazy" alt="[[Simulated photo of a Trazo Code bent around a cylinder||Foto simulada de un Trazo Code doblado en un cilindro]]"><figcaption><b>[[Bottles, pipes, cables||Botellas, tubos, cables]]</b> [[Labels that go around.||Etiquetas que dan la vuelta.]]</figcaption></figure>
+  <figure><img src="{{base}}img/cloth.webp" width="640" height="640" loading="lazy" alt="[[Simulated photo of a Trazo Code on wavy cloth||Foto simulada de un Trazo Code en tela con ondas]]"><figcaption><b>[[Clothes, bags, flags||Ropa, bolsas, banderas]]</b> [[Cloth is never flat.||La tela nunca está plana.]]</figcaption></figure>
+  <figure><img src="{{base}}img/hand.webp" width="640" height="640" loading="lazy" alt="[[Simulated photo of a hand-drawn Trazo Code||Foto simulada de un Trazo Code dibujado a mano]]"><figcaption><b>[[Notebooks, boxes, boards||Cuadernos, cajas, pizarras]]</b> [[No printer needed.||Sin impresora.]]</figcaption></figure>
+</section>
+
+<section class="band" id="phone">
+  <h2>[[Try it with your phone||Pruébalo con tu celular]]</h2>
+  <div class="steps">
+    <div class="scan"><p>[[Open the reader. Scan this QR, or type <b>trazocode.com</b>.||Abre el lector. Escanea este QR, o escribe <b>trazocode.com</b>.]]</p>{{phoneQR}}</div>
+    <div><p>[[Point it at this Trazo.||Apunta a este Trazo.]]</p>{{phoneTrazo}}</div>
+    <p class="here">[[On a phone right now? Open this page on another screen, or draw a code on paper with <a href="{{base}}app/#crear">Copy by hand</a>.||¿Estás en el celular? Abre esta página en otra pantalla, o dibuja un código en papel con <a href="{{base}}app/#crear">Copiar a mano</a>.]]</p>
+  </div>
+</section>
+
+<section class="band blue" id="developers">
+  <h2>[[Build with it||Úsalo en tu proyecto]]</h2>
+  <div class="dev">
+    <div>
+      <p>[[The JavaScript library creates and reads codes with no dependencies, in the browser and in Node. A second version in Python was written only from the specification, to check that the document is enough.||La biblioteca de JavaScript crea y lee códigos sin dependencias, en el navegador y en Node. Una segunda versión en Python se escribió solo con la especificación, para comprobar que el documento basta.]]</p>
+      <ul class="links"><li><a href="{{repo}}">[[Source code on GitHub||Código fuente en GitHub]]</a></li><li><a href="{{base}}[[specification/||es/especificacion/]]">[[Specification||Especificación]]</a></li><li><a href="{{repo}}/blob/main/docs/vectores.json">[[Test vectors||Vectores de prueba]]</a></li><li><a href="{{repo}}/blob/main/python/trazo.py">[[Python version||Versión en Python]]</a></li></ul>
+    </div>
+    <pre tabindex="0"><code>npm install github:julio004/trazo-code
+
+import { encode, toSVG, read } from 'trazo-code';
+
+const code = encode('https://example.org', { level: 'H' });
+const svg = toSVG(code, { label: 'trazocode.com' });
+
+const hit = read(imageData); // [[pixels from a canvas||píxeles de un canvas]]
+if (hit) console.log(hit.text);</code></pre>
+  </div>
+</section>
+
+<section class="band yellow" id="status">
+  <h2>[[Draft 0.1: it needs real photos||Borrador 0.1: faltan fotos reales]]</h2>
+  <div class="road">
+    <ol>
+      <li><b>[[Now: draft 0.1||Ahora: borrador 0.1]]</b> [[The app, the library and the specification work. The tests use simulated photos. The format may still change.||La app, la biblioteca y la especificación funcionan. Las pruebas usan fotos simuladas. El formato aún puede cambiar.]]</li>
+      <li><b>[[Next: the real world||Sigue: el mundo real]]</b> [[Photos of printed and drawn codes, taken with many phones, to fix what the simulator does not show.||Fotos de códigos impresos y dibujados, tomadas con muchos celulares, para corregir lo que el simulador no muestra.]]</li>
+      <li><b>[[Goal: version 1.0||Meta: versión 1.0]]</b> [[The format is frozen. From then on, a code that you make will stay readable.||El formato queda fijo. Desde entonces, un código que hagas se podrá seguir leyendo.]]</li>
+    </ol>
+    <div><p>[[Draw one, print one, stick it on something odd and take a picture. If it fails, even better: that is what we need to see.||Dibuja uno, imprime otro, pégalo en algo raro y tómale una foto. Si falla, mejor: eso es lo que necesitamos ver.]]</p><a class="go" href="{{repo}}/issues/new?template=photo.yml">[[Send a photo on GitHub||Enviar una foto en GitHub]]</a></div>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <h2>[[Questions||Preguntas]]</h2>
+  <div class="faq">{{faq}}</div>
+</section>

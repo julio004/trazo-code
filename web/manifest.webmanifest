@@ -4,7 +4,7 @@
   "short_name": "Trazo Code",
   "description": "Reads Trazo and QR codes, and creates codes to print or draw by hand.",
   "lang": "en",
-  "start_url": "./",
+  "start_url": "./app/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#2438c9",
@@ -16,8 +16,8 @@
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Read a code", "url": "./#leer" },
-    { "name": "Create a code", "url": "./#crear" }
+    { "name": "Read a code", "url": "./app/#leer" },
+    { "name": "Create a code", "url": "./app/#crear" }
   ],
   "share_target": {
     "action": "./compartir",

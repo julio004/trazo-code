@@ -1,7 +1,7 @@
-// Interface languages. The English text is the key, in index.html and in t(); this file holds the Spanish one.
+// Interface languages. The English text is the key, in app/index.html and in t(); this file holds the Spanish one.
 // test/i18n.test.js fails if a text has no translation or a translation is no longer used.
 export const ES = {
-  // index.html
+  // app/index.html
   'Trazo Code: read and create codes': 'Trazo Code: leer y crear códigos',
   'Reads Trazo and QR codes with the camera or from a picture, and creates codes to print or draw by hand. Works offline.': 'Lee códigos Trazo y QR con la cámara o desde una imagen, y crea códigos que se imprimen o se dibujan a mano. Funciona sin conexión.',
   'Install': 'Instalar',
@@ -12,6 +12,7 @@ export const ES = {
   'Close camera': 'Cerrar cámara',
   'Reads Trazo and QR codes. Use the camera, or choose one or more saved pictures.': 'Lee códigos Trazo y QR. Puedes usar la cámara, o elegir una o varias imágenes guardadas.',
   'Pictures are analysed on your device. They are not sent anywhere.': 'Las imágenes se analizan en tu dispositivo. No se envían a ningún sitio.',
+  'What is Trazo Code?': '¿Qué es Trazo Code?',
   'Type of content': 'Tipo de contenido',
   'Text or link': 'Texto o enlace',
   'WiFi': 'WiFi',
@@ -138,7 +139,7 @@ export const locale = typeof document === 'undefined' ? 'en' : navigator.languag
 
 export const t = (text, ...values) => (lang === 'es' ? ES[text] ?? text : text).replace(/\{(\d)\}/g, (_, i) => values[i]);
 
-/** Translate what index.html says. Runs once, before anything else is written on the page. */
+/** Translate what app/index.html says. Runs once, before anything else is written on the page. */
 export function translatePage() {
   document.documentElement.lang = lang;
   if (lang === 'en') return;
@@ -149,7 +150,7 @@ export function translatePage() {
   }
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walk.nextNode()) walk.currentNode.data = swap(walk.currentNode.data);
-  document.querySelector('link[rel=manifest]').href = 'manifest.es.webmanifest';
+  document.querySelector('link[rel=manifest]').href = '../manifest.es.webmanifest';
 }
 
 export function switchLanguage() {

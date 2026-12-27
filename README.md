@@ -2,6 +2,12 @@
 
 **English** · [Español](README.es.md)
 
+[![Tests](https://github.com/julio004/trazo-code/actions/workflows/test.yml/badge.svg)](https://github.com/julio004/trazo-code/actions/workflows/test.yml)
+
+[![Trazo Code, the open 2D code you can draw by hand](site/img/social.png)](https://trazocode.com)
+
+**[Try it at trazocode.com](https://trazocode.com)** · [Specification](docs/SPECIFICATION.md) · [Comparison with other codes](docs/MARKET.md) · [Contributing](CONTRIBUTING.md)
+
 An open 2D code made of pen strokes. It prints like a QR, is designed to be read when bent or stained, and can be drawn by hand. *Trazo* is Spanish for "stroke".
 
 ![The same simulated photos of Trazo and QR, printed and hand-drawn](docs/figuras/comparacion.png)
@@ -22,7 +28,7 @@ Every cell of a grid holds one stroke in one of four directions, `—`, `/`, `|`
 
 The app in `web/`, in English and Spanish, reads Trazo and QR codes with the camera or from saved images, and creates Trazo codes, with a password if you want one. It installs from the browser and works offline. Images and saved codes never leave the device. Under every code it writes `trazocode.com`, so that whoever finds one knows where to read it; this can be turned off.
 
-- `npm install` and `npm run web` build `dist/`, which works on any static host with HTTPS. `npm run deploy` uploads it to Cloudflare.
+- `npm install` and `npm run web` build the site and the app into `dist/`, which works on any static host with HTTPS. `npm run deploy` uploads it to Cloudflare.
 - To publish it on your own account, change `name` and remove `routes` in `wrangler.jsonc`. The address written under the codes is `READER` in `web/app.js`; any address with a compatible reader works. If you have several accounts, put `CLOUDFLARE_ACCOUNT_ID=…` in a `.env` file.
 - To try it on a phone, `node tools/build-sheet.js https://your-address sheet.png` makes a sheet with a QR that opens your app and a Trazo to read.
 
@@ -85,7 +91,8 @@ node bench/tattoo.js --seed 6 --calm   # arm held still, the best case for QR
 ## Use it
 
 ```js
-import { encode, toSVG, read } from './src/trazo.js';
+// npm install github:julio004/trazo-code
+import { encode, toSVG, read } from 'trazo-code';
 
 const symbol = encode('https://example.org', { level: 'H' }); // L, M, H or X
 const svg = toSVG(symbol, { label: 'reader.example.org' }); // label: where to read it, optional
@@ -110,6 +117,7 @@ python -m http.server 8000
 | `src/` | Encoder, reader and drawing in JavaScript |
 | `python/trazo.py` | A second implementation, written only from the specification. It does not read photos |
 | `web/` | Installable app to read and create codes |
+| `site/`, `tools/site.js` | Home page of trazocode.com, and the generator of its pages, `llms.txt` and sitemap |
 | `index.html`, `app.js` | Lab: draw, deform and compare with QR |
 | `bench/` | Simulator, comparison with QR and tattoo test |
 
@@ -124,7 +132,7 @@ The comparison also needs Python with `opencv-python`, and uses the Arial font f
 
 ## Contributing
 
-What helps most right now is real photos that fail to read: open an issue with the picture and the text it holds. If you change the format, also update the specification in both languages, the vectors and the Python version.
+What helps most right now is real photos, above all the ones that fail to read: [send one](https://github.com/julio004/trazo-code/issues/new?template=photo.yml). [CONTRIBUTING.md](CONTRIBUTING.md) explains the rest, and [CHANGELOG.md](CHANGELOG.md) lists the changes.
 
 ## License
 

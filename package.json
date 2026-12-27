@@ -19,6 +19,7 @@
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
     "@resvg/resvg-js": "^2.6.2",
     "jsqr": "^1.4.0",
+    "marked": "^18.4.4",
     "pngjs": "^7.0.0",
     "qrcode": "^1.5.4",
     "wrangler": "^4.177.0",
@@ -28,5 +29,5 @@
     "type": "git",
     "url": "git+https://github.com/julio004/trazo-code.git"
   },
-  "homepage": "https://github.com/julio004/trazo-code#readme"
+  "homepage": "https://trazocode.com"
 }

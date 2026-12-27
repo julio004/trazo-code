@@ -1,11 +1,12 @@
-// Assembles the installable app into dist/: web/ + the library + jsQR + icons + an offline file list.
+// Assembles the site and the installable app into dist/: web/ + site/ + the library + jsQR + icons + an offline file list.
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { join, relative, sep } from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
+import { writeSite } from './site.js';
 
-const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, 'dist');
+const root = fileURLToPath(new URL('..', import.meta.url)), out = join(root, process.argv[2] ?? 'dist');
 rmSync(out, { recursive: true, force: true });
 cpSync(join(root, 'web'), out, { recursive: true });
 for (const d of ['trazo', 'vendor', 'icons', 'fonts']) mkdirSync(join(out, d), { recursive: true });
@@ -31,10 +32,16 @@ for (const [name, size, pad, radius] of [['icon-192', 192, 11, 20], ['icon-512',
   writeFileSync(join(out, `icons/${name}.png`), new Resvg(icon(pad, radius), { fitTo: { mode: 'width', value: size } }).render().asPng());
 }
 
-const files = readdirSync(out, { recursive: true }).map(String).filter((f) => statSync(join(out, f)).isFile()).map((f) => f.split(sep).join('/')).sort();
+const list = () => readdirSync(out, { recursive: true }).map(String).filter((f) => statSync(join(out, f)).isFile()).map((f) => f.split(sep).join('/')).sort();
+const files = list(); // what the app needs offline; the site is added later and always comes from the network
 const hash = createHash('sha256');
 for (const f of files) hash.update(f).update(readFileSync(join(out, f)));
 const build = hash.digest('hex').slice(0, 12);
-const offline = ['./', ...files.filter((f) => !/^(_headers|sw\.js|index\.html)$|LICENSE/.test(f))];
+const offline = ['app/', ...files.filter((f) => !/^(_headers|sw\.js|app\/index\.html)$|LICENSE/.test(f))];
 writeFileSync(join(out, 'sw.js'), readFileSync(join(root, 'web/sw.js'), 'utf8').replace('__BUILD__', build).replace('__FILES__', JSON.stringify(offline)));
-console.log(`dist/ ready: build ${build}, ${files.length} files, ${Math.round(files.reduce((a, f) => a + statSync(join(out, f)).size, 0) / 1024)} KB`);
+
+for (const f of ['site.css', 'site.js', 'start.js', 'photo.js', 'hand.js', 'img']) cpSync(join(root, 'site', f), join(out, f), { recursive: true });
+cpSync(join(root, 'bench/camera.js'), join(out, 'camera.js'));
+await writeSite(out);
+const all = list();
+console.log(`dist/ ready: build ${build}, ${all.length} files, ${Math.round(all.reduce((a, f) => a + statSync(join(out, f)).size, 0) / 1024)} KB`);

@@ -4,7 +4,7 @@
   "short_name": "Trazo Code",
   "description": "Lee códigos Trazo y QR, y crea códigos que se imprimen o se dibujan a mano.",
   "lang": "es",
-  "start_url": "./",
+  "start_url": "./app/",
   "scope": "./",
   "display": "standalone",
   "background_color": "#2438c9",
@@ -16,8 +16,8 @@
     { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Leer un código", "url": "./#leer" },
-    { "name": "Crear un código", "url": "./#crear" }
+    { "name": "Leer un código", "url": "./app/#leer" },
+    { "name": "Crear un código", "url": "./app/#crear" }
   ],
   "share_target": {
     "action": "./compartir",

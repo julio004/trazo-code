@@ -20,13 +20,17 @@ async function receive(request) {
     const files = (await request.formData()).getAll('imagenes').filter((f) => f instanceof File);
     await Promise.all(files.map((f, i) => box.put(`./compartido/${Date.now()}-${i}`, new Response(f, { headers: { 'content-type': f.type } }))));
   } catch { /* the page explains that nothing arrived */ }
-  return Response.redirect('./?compartido=1', 303);
+  return Response.redirect('./app/?compartido=1', 303);
 }
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
   if (e.request.method === 'POST' && url.pathname.endsWith('/compartir')) { e.respondWith(receive(e.request)); return; }
   if (e.request.method !== 'GET') return;
-  const key = e.request.mode === 'navigate' ? './' : e.request;
-  e.respondWith(caches.open(CACHE).then((c) => c.match(key, { ignoreSearch: true })).then((hit) => hit ?? fetch(e.request)));
+  const page = e.request.mode === 'navigate';
+  if (page && !url.pathname.endsWith('/app/')) { // the site comes from the network; without it, the app still works
+    e.respondWith(fetch(e.request).catch(() => Response.redirect('./app/')));
+    return;
+  }
+  e.respondWith(caches.open(CACHE).then((c) => c.match(page ? 'app/' : e.request, { ignoreSearch: true })).then((hit) => hit ?? fetch(e.request)));
 });

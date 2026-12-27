@@ -6,7 +6,7 @@ import { ES, t } from '../web/i18n.js';
 const web = (f) => readFileSync(new URL(`../web/${f}`, import.meta.url), 'utf8');
 
 test('every text of the app has a Spanish version, and none is left over', () => {
-  const html = web('index.html'), used = new Set();
+  const html = web('app/index.html'), used = new Set();
   const page = html.slice(html.indexOf('<title>'));
   for (const [, s] of page.matchAll(/>([^<]+)</g)) if (s.trim()) used.add(s.trim());
   for (const [, , s] of page.matchAll(/(aria-label|placeholder|name="description" content)="([^"]+)"/g)) used.add(s);
@@ -24,7 +24,7 @@ test('translations keep the same values', () => {
 });
 
 test('no Spanish is left outside the dictionary', () => {
-  for (const f of ['index.html', 'app.js']) {
+  for (const f of ['app/index.html', 'app.js']) {
     const lines = web(f).split('\n').filter((l) => /[áéíóúñ¿¡]/i.test(l) && !l.includes('Cambiar a español'));
     assert.deepEqual(lines, [], f);
   }
