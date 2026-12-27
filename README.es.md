@@ -104,7 +104,7 @@ python -m http.server 8000
 | Ruta | Qué es |
 |---|---|
 | `docs/ESPECIFICACION.md`, `docs/SPECIFICATION.md` | El estándar completo, en español e inglés |
-| `docs/vectores.json`, `docs/vectores-clave.json` | 21 vectores de prueba, y 3 con contraseña |
+| `docs/vectores.json`, `docs/vectores-clave.json` | 22 vectores de prueba, y 3 con contraseña |
 | `docs/MERCADO.md` | Qué existe ya y en qué se distingue Trazo |
 | `src/` | Codificador, lector y dibujo en JavaScript |
 | `python/trazo.py` | Segunda implementación, escrita solo a partir de la especificación. No lee fotos |

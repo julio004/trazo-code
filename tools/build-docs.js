@@ -18,7 +18,8 @@ const vectors = cases.map(([text, o]) => {
 });
 // Sizes chosen to reach every branch of section 5: repeated bits, no bits removed, both removal rules.
 for (const [text, W, H, level] of [['hola', 12, 12, 'H'], ['hola', 12, 12, 'X'], ['hola', 8, 8, 'M'], ['tel:+34600123456', 12, 12, 'H'],
-  ['Caja 7', 23, 23, 'M'], ['Caja 7', 24, 24, 'X'], ['id Ab3_x-9Zk 12345678', 16, 16, 'L'], ['', 40, 40, 'X'], ['EN MAYÚSCULAS Y ñ', 20, 8, 'M']]) {
+  ['Caja 7', 23, 23, 'M'], ['Caja 7', 24, 24, 'X'], ['id Ab3_x-9Zk 12345678', 16, 16, 'L'], ['', 40, 40, 'X'], ['EN MAYÚSCULAS Y ñ', 20, 8, 'M'],
+  ['https://www.youtube.com/@canal', 11, 11, 'M']]) {
   vectors.push(entry(text, encodeBits(textToBits(text), W, H, level)));
 }
 writeFileSync(doc('vectores.json'), JSON.stringify(vectors, null, 1) + '\n');

@@ -112,7 +112,7 @@ python -m http.server 8000
 | Path | What it is |
 |---|---|
 | `docs/SPECIFICATION.md`, `docs/ESPECIFICACION.md` | The full specification, in English and Spanish |
-| `docs/vectores.json`, `docs/vectores-clave.json` | 21 test vectors, and 3 with a password |
+| `docs/vectores.json`, `docs/vectores-clave.json` | 22 test vectors, and 3 with a password |
 | `docs/MARKET.md` | What already exists and how Trazo differs |
 | `src/` | Encoder, reader and drawing in JavaScript |
 | `python/trazo.py` | A second implementation, written only from the specification. It does not read photos |

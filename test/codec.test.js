@@ -7,7 +7,7 @@ const ideal = ({ cells }) => Float32Array.from({ length: cells.length * 2 }, (_,
   return Math.round(i & 1 ? Math.sin(a) : Math.cos(a));
 });
 const samples = ['', 'A', 'hola', 'https://example.org', 'WIFI:T:WPA;S:Casa García;P:perro42;;', 'tel:+5215512345678',
-  'Ñandú ¿qué? ¡Sí!', '日本語 🚀', 'a\nb\tc', 'MAYÚSCULAS y minúsculas', '0000000000000000000000000', 'https://bit.ly/x7Kd92LmQ', 'Una frase larga para llenar la malla. '.repeat(8)];
+  'Ñandú ¿qué? ¡Sí!', '日本語 🚀', 'a\nb\tc', 'MAYÚSCULAS y minúsculas', '0000000000000000000000000', 'https://bit.ly/x7Kd92LmQ', 'https://www.facebook.com/a', 'HTTPS://X.COM/A', 'https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC', 'the other weather', 'Una frase larga para llenar la malla. '.repeat(8)];
 
 test('text round-trips through bits', () => {
   for (const s of samples) assert.equal(bitsToText(textToBits(s)), s);
