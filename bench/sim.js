@@ -14,9 +14,9 @@ export function rng(seed) {
 const SRC = 900, SIDE = 500, OFF = (SRC - SIDE) / 2; // paper raster and printed code side, in pixels
 
 /** Paper with one code of side SIDE in the middle and some text around, outside any quiet zone. */
-function paper(body, viewBox) {
+export function paper(body, viewBox, printed = true) {
   const line = 'Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor';
-  const text = [40, 70, 850, 880].map((y) => `<text x="30" y="${y}" font-family="Arial" font-size="22">${line}</text>`).join('');
+  const text = !printed ? '' : [40, 70, 850, 880].map((y) => `<text x="30" y="${y}" font-family="Arial" font-size="22">${line}</text>`).join('');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${SRC}" height="${SRC}"><rect width="100%" height="100%" fill="#fff"/>${text}`
     + `<svg x="${OFF}" y="${OFF}" width="${SIDE}" height="${SIDE}" viewBox="${viewBox}">${body}</svg></svg>`;
   const img = new Resvg(svg, { font: { loadSystemFonts: false, fontFiles: ['C:/Windows/Fonts/arial.ttf'] } }).render();
@@ -73,7 +73,7 @@ export function drawQR(text, level, r, { mm = 60, pen = 0.7, err = 0.5 } = {}) {
   return paper(`<path d="${d}" fill="#111" stroke="#111" stroke-width="${pen * 0.3}" stroke-linejoin="round"/>`, `0 0 ${mm} ${mm}`);
 }
 /** Slow drift of the hand across the page. */
-function wobble(r, mm, amp) {
+export function wobble(r, mm, amp) {
   const w = Array.from({ length: 4 }, () => [r.range(-1, 1), r.range(-1, 1), r.range(0, 6.28), amp * r.gauss() / 1.4, amp * r.gauss() / 1.4]);
   return (x, y) => {
     let a = 0, b = 0;

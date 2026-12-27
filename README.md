@@ -46,6 +46,27 @@ Cómo se midió:
 
 Los datos por grado están en `docs/data/`.
 
+### Tatuajes (simulado)
+
+![Tatuajes simulados con tinta cada vez más ensanchada: Trazo y QR](docs/figuras/tatuaje.png)
+
+*Filas: Trazo `hola` de 5 cm, Trazo con enlace de 6 cm, QR con enlace de 6 cm. Columnas: cada línea ensanchada 0,3, 1, 1,5 y 2 mm en total. Brazo quieto.*
+
+Antebrazo, tinta que se ensancha y pierde contraste, vello e imprecisión del tatuador; 16 fotos por caso. No encontré mediciones publicadas de cuánto se ensancha una línea en milímetros, así que se prueba un rango.
+
+| Ensanchamiento de cada línea | Casilla mínima | `hola` (nivel M) | Enlace corto (nivel M) |
+|---|---|---|---|
+| Hasta 1 mm | 5 mm | 4 cm | 5 cm |
+| Hasta 1,5 mm | 6 mm | 5 cm | 6 cm |
+| Hasta 2 mm | 8 mm | 6 cm | 8 cm |
+
+A esos tamaños Trazo se leyó entre el 94 % y el 100 % de las veces. Con el brazo quieto y un tatuador muy preciso, el QR en su mejor tamaño (de 4 a 8 cm) y nivel pasó de 94–100 % con tinta recién curada a 69 % o menos con 1 mm, y a 6 % o menos con 1,5 mm. Con la piel que se tuerce al posar, el QR no pasó del 19 %; esa condición lo perjudica mucho, así que la comparación justa es la del brazo quieto. No se probó un QR dibujado más fino a propósito para compensar, ni piel real. El formato es un borrador: **no lo tatúes hasta la versión 1.0**.
+
+```sh
+node bench/tattoo.js --seed 5          # piel que se tuerce un poco al posar
+node bench/tattoo.js --seed 6 --calm   # brazo quieto, mejor caso para QR
+```
+
 ## Límites
 
 - **Ninguna cámara lo lee de fábrica.** Hace falta esta app o una que incluya el lector. Es la gran ventaja del QR.
@@ -82,7 +103,7 @@ python -m http.server 8000
 | `python/trazo.py` | Segunda implementación, escrita solo a partir de la especificación. No lee fotos |
 | `web/` | App instalable para leer y crear |
 | `index.html`, `app.js` | Laboratorio: dibujar, deformar y comparar con QR |
-| `bench/` | Simulador y comparación con QR |
+| `bench/` | Simulador, comparación con QR y prueba de tatuajes |
 
 ```sh
 npm install      # solo para pruebas y comparación
