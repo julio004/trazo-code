@@ -1,5 +1,7 @@
 # Qué existe ya, y qué hueco llena Trazo Code
 
+[English](MARKET.md) · **Español**
+
 Revisión hecha en diciembre de 2026 a partir de fuentes públicas. Lo que no pude confirmar está dicho.
 
 ## Resumen

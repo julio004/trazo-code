@@ -10,7 +10,7 @@ An open 2D code made of pen strokes. It prints like a QR, is designed to be read
 
 **Status: draft 0.1.** Tested with simulated photos, not yet with real ones. The format may change.
 
-The [specification](docs/SPECIFICATION.md) is in English and Spanish. The app is in both too, and follows the language of the device. The market study and the lab page are in Spanish for now.
+The [specification](docs/SPECIFICATION.md) and the [market study](docs/MARKET.md) are in English and Spanish. The app is in both too, and follows the language of the device. The lab page is in Spanish for now.
 
 ## How it works
 
@@ -106,7 +106,7 @@ python -m http.server 8000
 |---|---|
 | `docs/SPECIFICATION.md`, `docs/ESPECIFICACION.md` | The full specification, in English and Spanish |
 | `docs/vectores.json`, `docs/vectores-clave.json` | 21 test vectors, and 3 with a password |
-| `docs/MERCADO.md` | What already exists and how Trazo differs (in Spanish) |
+| `docs/MARKET.md` | What already exists and how Trazo differs |
 | `src/` | Encoder, reader and drawing in JavaScript |
 | `python/trazo.py` | A second implementation, written only from the specification. It does not read photos |
 | `web/` | Installable app to read and create codes |
