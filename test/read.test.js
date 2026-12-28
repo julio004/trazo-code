@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { read, encodeBits, textToBits, decodeCells, ANGLES } from '../src/trazo.js';
-import { printTrazo, shoot, rng } from '../bench/sim.js';
+import { printTrazo, weave, weaveTrazo, shoot, rng } from '../bench/sim.js';
 
 const text = 'https://example.org';
 const page = printTrazo(text, 'H');
@@ -26,6 +26,50 @@ test('reads mirrored images and says so', () => {
 test('reads light strokes on a dark background', () => {
   const img = shoot(page, rng(5), {});
   assert.equal(read({ ...img, data: img.data.map((v) => 255 - v) })?.text, text);
+});
+
+const cloth = (o, seed = 3, how) => { const r = rng(seed); return shoot(weaveTrazo(text, 'H', r, how), r, { px: 500, ...o }); };
+
+test('reads a code repeated without gaps, wherever the picture cuts it', () => {
+  for (const [i, o] of [{}, { turn: 45 }, { turn: 100 }, { turn: 200, tilt: 30 }, { wave: 0.5 }, { stain: 0.1 }].entries()) {
+    for (const copies of [1.7, 3.5]) assert.equal(read(cloth(o, 10 + i, { copies }))?.text, text, JSON.stringify([o, copies]));
+  }
+});
+
+test('reads repeated strips, light repeats and mirrored repeats', () => {
+  const strip = read(cloth({ turn: 95 }, 3, { height: 6 }));
+  assert.equal(strip?.text, text);
+  assert.equal(strip.height, 6);
+  const img = cloth({ turn: 10 });
+  assert.equal(read({ ...img, data: img.data.map((v) => 255 - v) })?.text, text);
+  const hit = read({ ...img, data: img.data.map((_, i) => img.data[i - 2 * (i % img.width) + img.width - 1]) });
+  assert.equal(hit?.text, text);
+  assert.equal(hit.mirrored, true);
+});
+
+test('outlines one whole copy inside the picture, from its first stroke', () => {
+  for (const turn of [0, 90, 200]) {
+    const cut = rng(5), [a, b] = [Math.floor(cut() * 12), Math.floor(cut() * 12)]; // as in weaveTrazo
+    const img = cloth({ turn }, 5, { copies: 3 }), hit = read(img), t = (turn * Math.PI) / 180;
+    assert.equal(hit.width, 12);
+    // Back from the picture to cells of the cloth: 36 cells, 25 pixels each.
+    const at = hit.corners.map(({ x, y }) => {
+      assert.ok(x > 0 && y > 0 && x < img.width && y < img.height);
+      const u = x - img.width / 2, v = y - img.height / 2;
+      return [(Math.cos(t) * u + Math.sin(t) * v) / 25 + 18 + a, (-Math.sin(t) * u + Math.cos(t) * v) / 25 + 18 + b];
+    });
+    assert.equal(at.length, 4);
+    for (const c of at) for (const v of c) assert.ok(Math.abs(v / 12 - Math.round(v / 12)) < 0.03, `${turn}: ${at}`);
+    for (let i = 0; i < 4; i++) assert.ok(Math.abs(Math.hypot(at[i][0] - at[(i + 1) % 4][0], at[i][1] - at[(i + 1) % 4][1]) - 12) < 0.4);
+  }
+});
+
+test('a repeated pattern that is not a code gives nothing', () => {
+  for (let seed = 0; seed < 4; seed++) {
+    const r = rng(seed), n = 9 + seed, tile = Uint8Array.from({ length: n * n }, () => r() * 4);
+    const cells = Uint8Array.from({ length: 900 }, (_, i) => tile[(Math.floor(i / 30) % n) * n + ((i % 30) % n)]);
+    assert.equal(read(shoot(weave({ width: 30, cells }), r, { px: 500 })), null);
+  }
 });
 
 test('returns null when there is nothing to read, and respects the time limit', () => {

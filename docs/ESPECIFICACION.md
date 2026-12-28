@@ -32,7 +32,8 @@ La unidad es el lado de una celda.
 
 Dos direcciones vecinas (a 45°) difieren en un solo bit, de modo que un trazo torcido estropea un bit y no dos.
 
-- Alrededor DEBE quedar un margen en blanco de al menos 0,5 celdas.
+- Alrededor DEBE quedar un margen en blanco de al menos 0,5 celdas, salvo en una trama.
+- **Trama.** Para cubrir una superficie, el mismo símbolo PUEDE repetirse en filas y columnas rectas, sin márgenes ni marcos entre copias, de modo que la malla siga de una a otra. Todas las copias DEBEN ser iguales y tener la misma orientación. Un lector DEBERÍA admitirla (sección 7).
 - Impreso, DEBERÍA llevar un marco cuya línea central pase a 0,45 de las celdas, de 0,22 de grosor, con la esquina inferior derecha recta y las otras tres redondeadas. El marco ayuda a las personas a reconocer el código y su orientación. El lector NO DEBE depender de él.
 - La tinta DEBE contrastar con el fondo. PUEDE ser clara sobre oscuro.
 - Junto al símbolo, fuera del margen, DEBERÍA ir escrita la dirección web de un lector, corta y duradera, para que quien no conozca el código sepa dónde leerlo. No forma parte del símbolo: un lector NO DEBE depender de ella ni tomarla como su contenido.
@@ -153,6 +154,8 @@ Un método que funciona, y que es el del lector de referencia:
 4. Ajustar en cada celda una transformación afín con sus vecinas. Rellena huecos y descarta intrusos.
 5. Medir la dirección de cada trazo respecto de la malla local. Si el ángulo es `a`, el vector `(cos 2a, sen 2a)` da los valores blandos: `b1 → cos 2a + sen 2a`, `b0 → cos 2a − sen 2a` (positivo significa 0). Un trazo ausente vale `(0, 0)`.
 6. Deshacer la máscara, y decodificar probando orientaciones, imágenes en espejo y niveles.
+
+**Trama.** Si la malla se ve igual al desplazarla `W` columnas, y también `H` filas, es una trama. Se suman los valores blandos de todas las copias en una sola malla de `W × H`, y se decodifica probando cada una de sus `W·H` celdas como la primera. Eso multiplica los intentos, así que el lector DEBERÍA pedir más pruebas que el CRC: el de referencia exige que el 80 % de los valores blandos, por peso, coincida con el símbolo decodificado.
 
 **Lecturas falsas.** Cada intento sobre una malla ajena acepta por azar con probabilidad de unos `candidatos · 2^−24`, y además el texto tiene que ser válido. En vídeo, un lector DEBERÍA exigir dos lecturas iguales antes de actuar.
 

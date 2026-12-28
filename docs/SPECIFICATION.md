@@ -32,7 +32,8 @@ The unit is the side of a cell.
 
 Two neighbouring directions (45° apart) differ in a single bit, so a crooked stroke spoils one bit and not two.
 
-- There MUST be a blank margin of at least 0.5 cells all around.
+- There MUST be a blank margin of at least 0.5 cells all around, except in a weave.
+- **Weave.** To cover a surface, the same symbol MAY repeat in straight rows and columns, without margins or frames between copies, so that the grid continues from one to the next. All copies MUST be equal and have the same orientation. A reader SHOULD support it (section 7).
 - When printed, it SHOULD have a frame whose centre line runs 0.45 away from the cells, 0.22 thick, with the bottom right corner square and the other three rounded. The frame helps people recognise the code and its orientation. The reader MUST NOT depend on it.
 - The ink MUST contrast with the background. It MAY be light on dark.
 - Next to the symbol, outside the margin, there SHOULD be the written web address of a reader, short and long-lasting, so that someone who does not know the code can tell where to read it. It is not part of the symbol: a reader MUST NOT depend on it or take it as the content.
@@ -153,6 +154,8 @@ A method that works, and the one the reference reader uses:
 4. At each cell, fit an affine transformation to its neighbours. This fills gaps and discards intruders.
 5. Measure the direction of each stroke against the local grid. If the angle is `a`, the vector `(cos 2a, sin 2a)` gives the soft values: `b1 → cos 2a + sin 2a`, `b0 → cos 2a − sin 2a` (positive means 0). A missing stroke is `(0, 0)`.
 6. Undo the mask, and decode trying orientations, mirror images and levels.
+
+**Weave.** If the grid looks the same when shifted `W` columns, and also `H` rows, it is a weave. Add up the soft values of all the copies into a single `W × H` grid, and decode it trying each of its `W·H` cells as the first one. That multiplies the attempts, so the reader SHOULD ask for more proof than the CRC: the reference reader requires 80% of the soft values, by weight, to agree with the decoded symbol.
 
 **False reads.** Each attempt on a grid that is not a symbol is accepted by chance with a probability of about `candidates · 2^−24`, and the text must also be valid. On video, a reader SHOULD require two equal reads before acting.
 

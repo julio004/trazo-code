@@ -56,7 +56,7 @@ How it was measured:
 - By hand, with an error of 0.5 mm per stroke end in a 6 cm square: Trazo 87%, QR 20%. At 0.7 mm Trazo drops to 17%, and at 0.9 mm neither is read.
 - Small and deformed at once (18 photos per case; bent, crumpled, wavy or stained): at 65 px per side Trazo is read 94% to 100% of the time, and at 55 px 61% to 100%. QR at 65 px: 0% bent, crumpled or wavy, and 56% stained.
 - Small drawings hold up worse, because the error of the hand does not shrink. With 0.4 mm of error: 6 cm 100%, 5 cm 89%, 4 cm 50%, 3 cm 0%.
-- False reads: none in 500 trap images (grids of random strokes, text and hatching).
+- False reads: none in 800 trap images (grids of random strokes, random strokes that repeat, text and hatching).
 
 The data for each level is in `docs/data/`.
 
@@ -100,6 +100,23 @@ const svg = toSVG(symbol, { label: 'reader.example.org' }); // label: where to r
 const hit = read(imageData); // ImageData from a canvas or the camera
 if (hit) console.log(hit.text);
 ```
+
+### Cover a whole surface
+
+A code can repeat without gaps or frames, like the weave of a fabric. The reader adds up all the copies in the picture, so no copy has to be whole. This makes the tile to repeat:
+
+```js
+import { encode, strokes } from 'trazo-code';
+
+const s = encode('https://example.org', { level: 'H' }), mm = 8; // side of a cell
+const d = strokes(s).map((l) => `M${l.x1} ${l.y1}L${l.x2} ${l.y2}`).join('');
+const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="${s.width * mm}mm" height="${s.height * mm}mm" viewBox="0 0 ${s.width} ${s.height}"><path d="${d}" stroke="#000" stroke-width=".32" stroke-linecap="round"/></svg>`;
+```
+
+- Repeat it straight, not in a brick or mirrored layout, and with the same text everywhere.
+- Each side of the picture must show at least the code and three more cells. The outline drawn on the picture is one of the copies.
+- Simulated photos of cloth with a 12 × 12 code, 1.5 to 3.5 copies across, at the 220 ms per frame that the app allows: 71 of 72 flat, 47 of 48 with soft waves, 17 of 24 with strong waves. Measured on a desktop computer; phones are slower. No real garment has been tested.
+- Larger codes take longer, because there are more places where the first stroke can be. Use a short text for live video.
 
 No dependencies, and types for TypeScript are included. The lab page needs a web server, because it uses modules:
 

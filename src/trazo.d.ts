@@ -70,7 +70,7 @@ export interface Hit {
   /** Share of the ink that agrees with the result, 0 to 1. */
   agreement: number;
   mirrored: boolean;
-  /** Corners of the symbol in the image, in pixels. */
+  /** Corners of the symbol in the image, in pixels. In a weave, those of the copy closest to the middle. */
   corners: { x: number; y: number }[];
 }
 

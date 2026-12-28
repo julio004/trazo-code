@@ -1,7 +1,7 @@
 // Image layer: grayscale image -> lattice of strokes -> soft values for the decoder.
 // There are no finder patterns. Every stroke votes for the lattice, so the grid is followed
 // locally from stroke to stroke and any smooth bend of the surface is absorbed on the way.
-import { decodeCells, validSize } from './codec.js';
+import { decodeCells, validSize, MIN_SIDE, MAX_SIDE } from './codec.js';
 
 // ---------------------------------------------------------------- image basics
 
@@ -392,8 +392,71 @@ const ROTATIONS = [0, 3, 5, 6], MIRRORS = [1, 2, 4, 7];
 
 // ---------------------------------------------------------------- public API
 
+/** Corners in the image of a rectangle of cells. */
+function outline(nodes, { i0, i1, j0, j1 }) {
+  return [[i0, j0, -1, -1], [i1, j0, 1, -1], [i1, j1, 1, 1], [i0, j1, -1, 1]].map(([i, j, p, q]) => {
+    const f = fit(nodes, i, j, { reach: 6, sigma: 3 });
+    return f && { x: f.x + 0.5 * (p * f.ux + q * f.vx), y: f.y + 0.5 * (p * f.uy + q * f.vy) };
+  }).filter(Boolean);
+}
+
+/** Cells after which the grid repeats itself, sideways or downwards; 0 if it does not. */
+function period({ z, W, H }, down) {
+  const like = [], most = Math.min(MAX_SIDE, (down ? H : W) - 3);
+  for (let n = MIN_SIDE; n <= most; n++) {
+    const di = down ? 0 : n, dj = down ? n : 0;
+    let same = 0, all = 1e-9;
+    for (let y = 0; y + dj < H; y++) for (let x = 0; x + di < W; x++) {
+      const p = 2 * (y * W + x), q = 2 * ((y + dj) * W + x + di);
+      same += z[p] * z[q] + z[p + 1] * z[q + 1];
+      all += Math.hypot(z[p], z[p + 1]) * Math.hypot(z[q], z[q + 1]);
+    }
+    like[n] = same / all;
+  }
+  const best = like.reduce((a, b) => Math.max(a, b), 0);
+  return best < 0.5 ? 0 : like.findIndex((v) => v > best - 0.1); // not a multiple of the period
+}
+
+/** Cloth covered with one symbol again and again: add up all the copies, then look for the first cell. */
+function tryWeave(grid, nodes, box, stats, budget) {
+  const W = period(grid, false), H = W && period(grid, true);
+  if (!H || !validSize(W, H)) return null;
+  const sum = new Float32Array(2 * W * H);
+  for (let y = 0; y < grid.H; y++) for (let x = 0; x < grid.W; x++) {
+    const p = 2 * (y * grid.W + x), q = 2 * ((y % H) * W + (x % W));
+    sum[q] += grid.z[p]; sum[q + 1] += grid.z[p + 1];
+  }
+  for (const k of [...ROTATIONS, ...MIRRORS]) {
+    const o = orient({ z: sum, W, H }, k), z = new Float32Array(sum.length);
+    if (o.W < o.H) continue;
+    for (let b = 0; b < o.H; b++) for (let a = 0; a < o.W; a++) {
+      if (performance.now() > budget) return null;
+      for (let y = 0, q = 0; y < o.H; y++) for (let x = 0; x < o.W; x++) {
+        const p = 2 * (((y + b) % o.H) * o.W + ((x + a) % o.W));
+        z[q++] = o.z[p]; z[q++] = o.z[p + 1];
+      }
+      stats.decodes++;
+      const hit = decodeCells(z, o.W, o.H, 1);
+      if (!hit || hit.agreement < 0.8) continue; // so many tries need more proof than the checksum
+      // Outline the copy closest to the middle.
+      const [x, y] = k & 1 ? [b, a] : [a, b];
+      const first = (at, n, flip, from, to) => {
+        const i = from + (flip ? -at : at);
+        return i + n * Math.round(((from + to - n + 1) / 2 - i) / n);
+      };
+      const i0 = first(x, W, k & 2, box.i0, box.i1), j0 = first(y, H, k & 4, box.j0, box.j1);
+      const corners = outline(nodes, { i0, i1: i0 + W - 1, j0, j1: j0 + H - 1 });
+      return { ...hit, width: o.W, height: o.H, mirrored: MIRRORS.includes(k), corners };
+    }
+  }
+  return null;
+}
+
 function tryLattice(dark, pts, lattice, stats, budget) {
   const { nodes, box } = lattice;
+  const whole = readCells(dark, pts, nodes, box);
+  const woven = tryWeave(whole, nodes, box, stats, budget);
+  if (woven) return woven;
   const b = box, W = b.i1 - b.i0 + 1, H = b.j1 - b.j0 + 1;
   const boxes = [b];
   // An edge row or column may be completely lost or be clutter: squares tell us which size to expect.
@@ -407,7 +470,7 @@ function tryLattice(dark, pts, lattice, stats, budget) {
   if (W === H) for (const [p, q] of [[1, 1], [1, 0], [0, 1], [0, 0]]) boxes.push({ i0: b.i0 - p, i1: b.i1 + 1 - p, j0: b.j0 - q, j1: b.j1 + 1 - q });
   for (const [n, bx] of boxes.entries()) {
     if (!validSize(bx.i1 - bx.i0 + 1, bx.j1 - bx.j0 + 1)) continue;
-    const grid = readCells(dark, pts, nodes, bx);
+    const grid = n ? readCells(dark, pts, nodes, bx) : whole;
     for (const L of n ? [8] : [1, 8]) {
       for (const k of [...ROTATIONS, ...MIRRORS]) {
         if (performance.now() > budget) return null;
@@ -416,13 +479,7 @@ function tryLattice(dark, pts, lattice, stats, budget) {
         stats.decodes++;
         const hit = decodeCells(o.z, o.W, o.H, L);
         if (!hit) continue;
-        const corner = (i, j) => { const f = fit(nodes, i, j, { reach: 6, sigma: 3 }); return f && { f, i, j }; };
-        const at = [[bx.i0, bx.j0, -1, -1], [bx.i1, bx.j0, 1, -1], [bx.i1, bx.j1, 1, 1], [bx.i0, bx.j1, -1, 1]];
-        const corners = at.map(([i, j, p, q]) => {
-          const c = corner(i, j);
-          return c && { x: c.f.x + 0.5 * (p * c.f.ux + q * c.f.vx), y: c.f.y + 0.5 * (p * c.f.uy + q * c.f.vy) };
-        }).filter(Boolean);
-        return { ...hit, width: o.W, height: o.H, mirrored: MIRRORS.includes(k), corners };
+        return { ...hit, width: o.W, height: o.H, mirrored: MIRRORS.includes(k), corners: outline(nodes, bx) };
       }
     }
   }

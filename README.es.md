@@ -48,7 +48,7 @@ Cómo se midió:
 - A mano, con un error de 0,5 mm por punta en un cuadrado de 6 cm: Trazo 87 %, QR 20 %. Con 0,7 mm Trazo baja a 17 %, y con 0,9 mm ninguno se lee.
 - Pequeño y deformado a la vez (18 fotos por caso, curvado, arrugado, ondulado o manchado): con 65 px por lado Trazo se lee entre el 94 % y el 100 % de las veces, y con 55 px entre el 61 % y el 100 %. El QR a 65 px: 0 % curvado, arrugado u ondulado y 56 % manchado.
 - Dibujado pequeño aguanta peor, porque el error de la mano no se encoge. Con 0,4 mm de error: 6 cm 100 %, 5 cm 89 %, 4 cm 50 %, 3 cm 0 %.
-- Lecturas falsas: ninguna en 500 imágenes trampa (mallas de trazos al azar, texto y rayados).
+- Lecturas falsas: ninguna en 800 imágenes trampa (mallas de trazos al azar, trazos al azar que se repiten, texto y rayados).
 
 Los datos por grado están en `docs/data/`.
 
@@ -92,6 +92,23 @@ const svg = toSVG(symbol, { label: 'lector.example.org' }); // label: dónde se 
 const hit = read(imageData); // ImageData de un canvas o de la cámara
 if (hit) console.log(hit.text);
 ```
+
+### Cubrir una superficie entera
+
+Un código puede repetirse sin huecos ni marcos, como la trama de una tela. El lector suma todas las copias que salen en la foto, así que ninguna tiene que verse entera. Esto crea la pieza que se repite:
+
+```js
+import { encode, strokes } from 'trazo-code';
+
+const s = encode('https://example.org', { level: 'H' }), mm = 8; // lado de una celda
+const d = strokes(s).map((l) => `M${l.x1} ${l.y1}L${l.x2} ${l.y2}`).join('');
+const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="${s.width * mm}mm" height="${s.height * mm}mm" viewBox="0 0 ${s.width} ${s.height}"><path d="${d}" stroke="#000" stroke-width=".32" stroke-linecap="round"/></svg>`;
+```
+
+- Repítela en línea recta, no en ladrillo ni en espejo, y con el mismo texto en todas partes.
+- Cada lado de la foto debe mostrar al menos el código y tres celdas más. El contorno que se dibuja sobre la foto es el de una de las copias.
+- Fotos simuladas de tela con un código de 12 × 12, de 1.5 a 3.5 copias a lo ancho, con los 220 ms por cuadro que permite la app: 71 de 72 plana, 47 de 48 con ondas suaves, 17 de 24 con ondas fuertes. Medido en una computadora de escritorio; los teléfonos son más lentos. No se ha probado ninguna prenda real.
+- Los códigos más grandes tardan más, porque hay más lugares donde puede estar el primer trazo. Para video en vivo, usa un texto corto.
 
 Sin dependencias, y con tipos para TypeScript. El sitio, la app y el laboratorio salen en inglés, o en español si el navegador está en español; un botón cambia el idioma. El laboratorio necesita un servidor web, porque usa módulos:
 

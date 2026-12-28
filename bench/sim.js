@@ -2,14 +2,14 @@
 import { Resvg } from '@resvg/resvg-js';
 import QRCode from 'qrcode';
 import { encode, toSVG, strokes } from '../src/trazo.js';
-import { FRAME_GAP, FRAME_WIDTH } from '../src/render.js';
+import { FRAME_GAP, FRAME_WIDTH, STROKE_WIDTH } from '../src/render.js';
 import { SRC, paperSVG, rgba, rng, shoot } from './camera.js';
 
 export { rng, shoot, rgba };
 
 /** The same paper as pixels. */
-export function paper(body, viewBox, printed = true) {
-  const svg = paperSVG(body, viewBox, printed);
+export const paper = (body, viewBox, printed = true) => raster(paperSVG(body, viewBox, printed));
+function raster(svg) {
   const img = new Resvg(svg, { font: { loadSystemFonts: false, fontFiles: ['C:/Windows/Fonts/arial.ttf'] } }).render();
   const px = img.pixels, g = new Float32Array(SRC * SRC);
   for (let i = 0; i < g.length; i++) g[i] = px[4 * i];
@@ -22,6 +22,22 @@ export function printTrazo(text, level) {
   const g = FRAME_GAP + FRAME_WIDTH / 2, n = sym.width + 2 * g;
   const inner = toSVG(sym, { paper: 'none' }).replace(/^<svg[^>]*>|<\/svg>$/g, '');
   return paper(inner, `${-g} ${-g} ${n} ${n}`);
+}
+
+/**
+ * Cloth covered with the same Trazo again and again, without gaps or frames. It fills the whole picture.
+ * copies = how many fit across it, r = where the first one is cut. options.height as in encode().
+ */
+export function weaveTrazo(text, level, r, { copies = 2.5, height } = {}) {
+  const sym = encode(text, { level, height }), { width: W, height: H } = sym;
+  const n = Math.ceil(W * copies), a = Math.floor(r() * W), b = Math.floor(r() * H);
+  const cells = Uint8Array.from({ length: n * n }, (_, i) => sym.cells[((Math.floor(i / n) + b) % H) * W + (((i % n) + a) % W)]);
+  return weave({ width: n, cells });
+}
+/** A square grid of strokes, from edge to edge of the picture. */
+export function weave(grid) {
+  const d = strokes(grid).map((s) => `M${s.x1} ${s.y1}L${s.x2} ${s.y2}`).join(''), n = grid.width;
+  return raster(`<svg xmlns="http://www.w3.org/2000/svg" width="${SRC}" height="${SRC}" viewBox="0 0 ${n} ${n}"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" stroke="#000" stroke-width="${STROKE_WIDTH}" stroke-linecap="round"/></svg>`);
 }
 
 /** Printed QR. The side is measured without its quiet zone, which is left blank around it. */

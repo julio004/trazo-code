@@ -4,6 +4,7 @@ While the version is below 1.0, the format may change, and codes made with one v
 
 ## Unreleased
 
+- The reader accepts a code repeated without gaps, like the weave of a fabric, to cover a whole garment or wall. It adds up all the copies in the picture. Single codes do not change; earlier readers do not read a weave.
 - The site has a page for each use case, in English and Spanish: drawing by hand, fabric, damaged labels, scavenger hunts, curved surfaces and tattoos.
 
 ## 0.2.0
