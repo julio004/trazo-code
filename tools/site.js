@@ -7,6 +7,7 @@ import QRCode from 'qrcode';
 import { marked } from 'marked';
 import { encode, toSVG } from '../src/trazo.js';
 import { FAQ, RESULTS } from '../site/content.js';
+import { USES } from '../site/uses.js';
 
 const SITE = 'https://trazocode.com/', REPO = 'https://github.com/julio004/trazo-code';
 const INDEXNOW = 'b7d1f0c25e9a4c38a6f27e41d8053b9c'; // public by design: proves to IndexNow that the site is ours
@@ -21,6 +22,9 @@ const PAGES = {
     about: ['The full Trazo Code format: geometry, text encoding, polar error correction, placement, reading, drawing by hand and test vectors.', 'El formato completo de Trazo Code: geometría, codificación del texto, corrección de errores polar, colocación, lectura, dibujo a mano y vectores de prueba.'] },
   market: { path: ['comparison/', 'es/comparacion/'], doc: ['MARKET', 'MERCADO'], title: ['Trazo Code compared with QR, DataGlyphs, Claycode and others', 'Trazo Code comparado con QR, DataGlyphs, Claycode y otros'],
     about: ['Which 2D codes can be drawn by hand, survive bending, carry data and correct errors: QR, DataGlyphs, Claycode, Pen code, Artcodes, Meshtag and Trazo Code.', 'Qué códigos 2D se dibujan a mano, aguantan dobleces, llevan datos y corrigen errores: QR, DataGlyphs, Claycode, Pen code, Artcodes, Meshtag y Trazo Code.'] },
+  cases: { path: ['use-cases/', 'es/usos/'], title: ['Trazo Code use cases: fabric, bottles, labels, games, tattoos', 'Usos de Trazo Code: ropa, botellas, etiquetas, juegos, tatuajes'],
+    about: ['Where a code made of pen strokes helps and where a QR code is better: drawn by hand, on fabric, on bottles, on dirty labels, in games and on skin.', 'Dónde ayuda un código hecho de trazos y dónde conviene un QR: a mano, en tela, en botellas, en etiquetas sucias, en juegos y en la piel.'] },
+  ...Object.fromEntries(USES.map((u) => [u.img, { ...u, use: true }])),
 };
 
 /** Both languages live side by side in the templates: [[English||Spanish]]. */
@@ -49,7 +53,7 @@ function shell(key, i, body, data) {
 <link rel="canonical" href="${SITE}${page.path[i]}">
 ${LANGS.map((l, n) => `<link rel="alternate" hreflang="${l}" href="${SITE}${page.path[n]}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="${SITE}${page.path[0]}">
-<meta property="og:type" content="${page.doc ? 'article' : 'website'}">
+<meta property="og:type" content="${page.doc || page.use ? 'article' : 'website'}">
 <meta property="og:site_name" content="Trazo Code">
 <meta property="og:title" content="${esc(page.title[i])}">
 <meta property="og:description" content="${esc(page.about[i])}">
@@ -67,12 +71,13 @@ ${LANGS.map((l, n) => `<link rel="alternate" hreflang="${l}" href="${SITE}${page
 ${key === 'home' && i === 0 ? '<script src="start.js"></script>\n' : ''}<script type="application/ld+json">${ld}</script>
 <script type="module" src="${base}site.js"></script>
 </head>
-<body class="${key}">
+<body class="${page.use ? 'use' : key}">
 <a class="skip" href="#main">[[Skip to content||Ir al contenido]]</a>
 <header class="bar">
   <a class="brand" href="${home}"><img src="${base}icons/icon.svg" width="34" height="34" alt="">Trazo Code</a>
   <nav aria-label="[[Main||Principal]]">
     <a class="wide" href="${key === 'home' ? '' : home}#how">[[How it works||Cómo funciona]]</a>
+    <a class="wide" href="${to('cases')}">[[Use cases||Usos]]</a>
     <a class="wide" href="${to('spec')}">[[Specification||Especificación]]</a>
     <a class="wide" href="${to('market')}">[[Compare||Comparar]]</a>
     <a href="${REPO}">GitHub</a>
@@ -87,7 +92,7 @@ ${body.replaceAll('{{base}}', base).replaceAll('{{repo}}', REPO)}
   <div class="cols">
     <div><b>Trazo Code</b><p>[[An independent open source project. Nobody pays to use it, and nobody needs permission.||Un proyecto independiente de código abierto. Nadie paga por usarlo ni necesita permiso.]]</p></div>
     <ul><li><a href="${base}app/?camera">[[Read a code||Leer un código]]</a></li><li><a href="${base}app/#crear">[[Create a code||Crear un código]]</a></li><li><a href="${key === 'home' ? '' : home}#faq">[[Questions||Preguntas]]</a></li></ul>
-    <ul><li><a href="${to('spec')}">[[Specification||Especificación]]</a></li><li><a href="${to('market')}">[[Comparison||Comparación]]</a></li><li><a href="${REPO}/blob/main/CHANGELOG.md">[[Changes||Cambios]]</a></li></ul>
+    <ul><li><a href="${to('cases')}">[[Use cases||Casos de uso]]</a></li><li><a href="${to('spec')}">[[Specification||Especificación]]</a></li><li><a href="${to('market')}">[[Comparison||Comparación]]</a></li><li><a href="${REPO}/blob/main/CHANGELOG.md">[[Changes||Cambios]]</a></li></ul>
     <ul><li><a href="${REPO}">GitHub</a></li><li><a href="${REPO}/blob/main/CONTRIBUTING.md">[[Contribute||Colaborar]]</a></li><li><a href="${REPO}/issues">[[Report a problem||Avisar de un problema]]</a></li></ul>
   </div>
   <p class="legal">[[Code: Apache 2.0. Specification and documents: CC BY 4.0. "QR Code" is a registered trademark of DENSO WAVE INCORPORATED; this project is not related to it.||Código: Apache 2.0. Especificación y documentos: CC BY 4.0. "QR Code" es una marca registrada de DENSO WAVE INCORPORATED; este proyecto no tiene relación con ella.]]</p>
@@ -140,6 +145,40 @@ function article(key, i) {
   ]);
 }
 
+const crumbs = (i, ...keys) => ({ '@type': 'BreadcrumbList', itemListElement: ['home', ...keys].map((k, n) => ({ '@type': 'ListItem', position: n + 1, name: k === 'home' ? 'Trazo Code' : k === 'cases' ? ['Use cases', 'Casos de uso'][i] : PAGES[k].name[i], item: SITE + PAGES[k].path[i] })) });
+
+function useCase(key, i, handDrawn) {
+  const page = PAGES[key], url = SITE + page.path[i], text = page.example[i], symbol = encode(text, { level: page.level });
+  const label = esc(['Trazo Code that says: ', 'Trazo Code que dice: '][i] + text);
+  const code = page.pen ? handDrawn(symbol, label) : toSVG(symbol, { label: 'trazocode.com', ink: '#10183f' }).replace('<svg ', `<svg role="img" aria-label="${label}" `);
+  const html = marked.parse(page.body[i], { async: false })
+    .replaceAll('href="~/', 'href="{{base}}').replaceAll('%7B%7Brepo%7D%7D', '{{repo}}')
+    .replace(/<table>/g, '<div class="scroll" tabindex="0"><table>').replace(/<\/table>/g, '</table></div>');
+  const others = USES.map((u) => `<li><a href="{{base}}${u.path[i]}"${u.img === key ? ' aria-current="page"' : ''}>${esc(u.name[i])}</a></li>`).join('');
+  return shell(key, i, pick(`<div class="band read"><nav class="toc" aria-label="[[Use cases||Casos de uso]]"><b><a href="{{base}}${PAGES.cases.path[i]}">[[Use cases||Casos de uso]]</a></b><ul>${others}</ul></nav><article>
+<h1>${esc(page.name[i])}</h1>
+<p class="lead">${esc(page.lead[i])}</p>
+<div class="pics"><figure><img src="{{base}}img/${page.img}.webp" width="640" height="640" alt="${esc(page.alt[i])}"><figcaption>[[Simulated photo.||Foto simulada.]]</figcaption></figure>
+<figure class="try">${code}<figcaption>[[Try it: open <b>trazocode.com</b> on your phone and point it here.||Pruébalo: abre <b>trazocode.com</b> en tu celular y apunta aquí.]]</figcaption></figure></div>
+${html}
+<div class="acts"><a class="go" href="{{base}}app/#crear">[[Create a code||Crear un código]]</a><a class="alt" href="{{base}}app/?camera">[[Read a code||Leer un código]]</a></div>
+</article></div>`, i), [
+    { '@type': 'Article', headline: page.title[i], description: page.about[i], url, inLanguage: LANGS[i], isAccessibleForFree: true, image: `${SITE}img/${page.img}.webp`, author: { '@type': 'Organization', name: 'Trazo Code', url: SITE }, about: { '@id': `${SITE}#project` } },
+    crumbs(i, 'cases', key),
+  ]);
+}
+
+function useCases(i) {
+  const page = PAGES.cases, cards = USES.map((u) => `<li><a href="{{base}}${u.path[i]}"><img src="{{base}}img/${u.img}.webp" width="640" height="640" loading="lazy" alt=""><b>${esc(u.name[i])}</b></a><p>${esc(u.lead[i])}</p></li>`).join('');
+  return shell('cases', i, pick(`<section class="band"><h1>[[Use cases||Casos de uso]]</h1>
+<p class="intro">[[A code made of strokes helps where a QR code has trouble: drawn with a pen, bent, wrinkled or dirty. If the surface is flat and strangers must scan it with their camera app, use a QR code.||Un código hecho de trazos ayuda donde al QR le cuesta: dibujado con bolígrafo, doblado, arrugado o sucio. Si la superficie es plana y debe escanearlo gente desconocida con la cámara, usa un QR.]]</p>
+<ul class="cards">${cards}</ul>
+<p class="small">[[The pictures are simulated, and so are the figures on these pages. Trazo Code is a draft: the format may change until version 1.0.||Las fotos son simuladas, y también las cifras de estas páginas. Trazo Code es un borrador: el formato puede cambiar hasta la versión 1.0.]]</p></section>`, i), [
+    { '@type': 'CollectionPage', name: page.title[i], description: page.about[i], url: SITE + page.path[i], inLanguage: LANGS[i], about: { '@id': `${SITE}#project` }, mainEntity: { '@type': 'ItemList', itemListElement: USES.map((u, n) => ({ '@type': 'ListItem', position: n + 1, name: u.name[i], url: SITE + u.path[i] })) } },
+    crumbs(i, 'cases'),
+  ]);
+}
+
 function notFound() {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Page not found - Trazo Code</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="/icons/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/site.css"></head>
@@ -169,6 +208,10 @@ function llms() {
 - [Comparison with other codes](${url('market')}): QR, DataGlyphs, Claycode, Pen code, Artcodes, Meshtag and others
 - [Everything in one text file](${SITE}llms-full.txt): README, specification and comparison
 
+## Use cases
+
+${USES.map((u) => `- [${u.name[0]}](${SITE}${u.path[0]}): ${u.about[0]}`).join('\n')}
+
 ## Use it from code or from an AI assistant
 
 - JavaScript: \`npm install trazo-code\`, then \`import { encode, toSVG, read } from 'trazo-code'\`. \`toSVG(encode('text', { level: 'H' }), { label: 'trazocode.com' })\` returns an SVG string; \`read(imageData)\` returns \`{ text, ... }\` or null.
@@ -185,6 +228,7 @@ ${FAQ.map(([en]) => `- ${en[0]} ${en[1]}`).join('\n')}
 - [Inicio](${url('home', 1)})
 - [Especificación](${url('spec', 1)})
 - [Comparación con otros códigos](${url('market', 1)})
+- [Casos de uso](${url('cases', 1)})
 `;
 }
 
@@ -196,7 +240,8 @@ function changed() {
 export async function writeSite(out) {
   const { handDrawn } = await import(pathToFileURL(join(out, 'hand.js')));
   const put = (f, s) => { mkdirSync(dirname(join(out, f)), { recursive: true }); writeFileSync(join(out, f), s); };
-  for (const i of [0, 1]) for (const [k, p] of Object.entries(PAGES)) put(`${p.path[i]}index.html`, p.doc ? article(k, i) : home(i, handDrawn));
+  const write = (k, p, i) => (p.doc ? article(k, i) : p.use ? useCase(k, i, handDrawn) : k === 'cases' ? useCases(i) : home(i, handDrawn));
+  for (const i of [0, 1]) for (const [k, p] of Object.entries(PAGES)) put(`${p.path[i]}index.html`, write(k, p, i));
   put('404.html', notFound());
   put('llms.txt', llms());
   put('llms-full.txt', [read('README.md'), read('docs/SPECIFICATION.md'), read('docs/MARKET.md')].join('\n\n---\n\n'));

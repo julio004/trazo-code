@@ -82,6 +82,11 @@ rect.kt{fill:var(--act)}rect.kq{fill:var(--kq)}
 .uses img{width:100%;aspect-ratio:1;object-fit:cover}
 .uses figcaption{padding:16px clamp(16px,2vw,28px) 26px}
 .uses b{display:block;font-size:22px;line-height:1.2}
+.uses a{color:#fff}.uses>p{grid-column:1/-1;padding:18px clamp(16px,2vw,28px) 26px;font-weight:700;font-size:20px}
+
+.cards{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px) clamp(20px,3vw,40px);margin-block:40px}
+.cards img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:14px}
+.cards b{font-size:22px;line-height:1.2}.cards p{margin-top:8px}
 
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,64px);margin-top:32px}
 .steps p{font-size:20px;min-height:3em;margin-bottom:14px}
@@ -114,6 +119,12 @@ article :not(pre)>code{background:var(--grid);border-radius:4px;padding:1px 5px}
 article pre code{font-size:15px;overflow-wrap:normal}
 article a{overflow-wrap:anywhere}
 .scroll{overflow-x:auto}
+.use .toc [aria-current]{color:var(--ink);font-weight:700}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.pics img,.pics svg{width:100%;border-radius:10px}.pics svg{background:#fff;border:1.5px solid var(--line)}
+.pics figcaption{font-size:16px;color:var(--quiet);margin-top:8px}
+.use .alt{border-color:var(--act);color:var(--act)}.use .alt:hover{background:var(--grid)}
+.use .go:hover{background:#10183f;color:#fff}
 table{border-collapse:collapse;font-size:16px;line-height:1.35;min-width:100%}
 .market table{min-width:860px}
 th,td{text-align:start;padding:10px 14px 10px 0;border-bottom:1.5px solid var(--line);vertical-align:top}
@@ -125,16 +136,16 @@ footer a{color:#fff}
 .cols ul{list-style:none;display:grid;gap:10px;align-content:start}
 .legal{max-width:1280px;margin:40px auto 0;font-size:15px;color:#b9c4f5}
 
-@media(prefers-reduced-motion:no-preference){.ink path{stroke-dasharray:1;animation:draw .2s ease-out backwards;animation-delay:calc(var(--i,0)*14ms)}.still path{animation:none}@keyframes draw{from{stroke-dashoffset:1;opacity:0}5%{opacity:1}}}
+@media(prefers-reduced-motion:no-preference){.ink path{stroke-dasharray:1;animation:draw .2s ease-out backwards;animation-delay:calc(var(--i,0)*14ms)}.still path,.try path{animation:none}@keyframes draw{from{stroke-dashoffset:1;opacity:0}5%{opacity:1}}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media(max-width:960px){.wide{display:none}.lab{grid-template-columns:1fr 1fr}#knobs{grid-column:1/-1}.versus,.dev,.road{grid-template-columns:1fr}.read{grid-template-columns:1fr}.toc{position:static;max-height:none}}
+@media(max-width:960px){.wide{display:none}.lab{grid-template-columns:1fr 1fr}#knobs{grid-column:1/-1}.versus,.dev,.road{grid-template-columns:1fr}.read{grid-template-columns:1fr}.toc{position:static;max-height:none}.use .toc{order:1}.cards{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){
  .bar nav{gap:18px}
  .hero{grid-template-columns:1fr;padding-right:0}.words{padding:8px var(--pad) 12px 0}.acts>*{flex:1 1 150px;padding:0 12px;font-size:19px;white-space:nowrap}
  .sheet{border-radius:14px 0 0 0}
  #knobs fieldset{grid-template-columns:repeat(4,1fr)}#knobs span{font-size:16px;padding:0 2px}
  .lab figcaption{font-size:17px}
- .three,.uses{grid-template-columns:1fr}.three svg{max-width:360px}.uses img{aspect-ratio:4/3}
+ .three,.uses,.cards{grid-template-columns:1fr}.three svg{max-width:360px}.uses img{aspect-ratio:4/3}
  .pair{grid-template-columns:1fr}.pair>span:first-child{grid-row:auto}
  .scan{display:none}.steps{grid-template-columns:1fr}
  pre{font-size:14px;padding:18px}
