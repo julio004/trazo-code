@@ -93,6 +93,26 @@ function darkness({ data, width: W, height: H }, radius, floor, invert) {
   return { data: out, width: W, height: H };
 }
 
+/** Strokes cover less than half of the surface, so the ink is the side that strays further from the local mean. */
+function lightInk({ gray: { data, width, height }, window }) {
+  const step = 3, W = Math.ceil(width / step), H = Math.ceil(height / step), radius = Math.ceil(window / step); // one pixel in nine is enough
+  const S = new Float64Array((W + 1) * (H + 1));
+  for (let y = 0; y < H; y++) for (let x = 0, a = 0; x < W; x++) {
+    a += data[step * (y * width + x)];
+    S[(y + 1) * (W + 1) + x + 1] = S[y * (W + 1) + x + 1] + a;
+  }
+  let skew = 0;
+  for (let y = 0; y < H; y++) {
+    const y0 = Math.max(0, y - radius), y1 = Math.min(H, y + radius + 1);
+    for (let x = 0; x < W; x++) {
+      const x0 = Math.max(0, x - radius), x1 = Math.min(W, x + radius + 1);
+      const sum = S[y1 * (W + 1) + x1] - S[y0 * (W + 1) + x1] - S[y1 * (W + 1) + x0] + S[y0 * (W + 1) + x0];
+      skew += (data[step * (y * width + x)] - sum / ((y1 - y0) * (x1 - x0))) ** 3;
+    }
+  }
+  return skew > 0;
+}
+
 /** Connected dark blobs with darkness-weighted centre and second moments. */
 function blobs({ data, width: W, height: H }) {
   const label = new Int32Array(W * H);
@@ -487,6 +507,7 @@ function tryLattice(dark, pts, lattice, stats, budget) {
 }
 
 function pass(gray, radius, floor, invert, stats, budget) {
+  stats.passes = (stats.passes ?? 0) + 1;
   const dark = darkness(gray, radius, floor, invert);
   const limit = Math.max(gray.width, gray.height) / 3;
   const pts = blobs(dark).filter((b) => b.n >= 6 && b.len > 3 && b.len < limit);
@@ -538,19 +559,29 @@ export function read(image, { maxTime = 1500, light = true, stats = {} } = {}) {
   // normal, blurred, harsh shadows, dense, very close.
   const plans = [[900, 1.2, 1 / 22, 1], [900, 3, 1 / 37, 1], [900, 1.2, 1 / 22, 3], [1600, 1.2, 1 / 40, 1], [480, 1.2, 1 / 12, 1]];
   const sizes = new Map();
-  for (const invert of light ? [false, true] : [false]) {
-    for (const [side, sigma, radius, margin] of plans) {
-      if (performance.now() > budget) return null;
-      const scale = Math.min(side / big, 3);
-      if (!sizes.has(scale)) sizes.set(scale, Math.abs(scale - 1) < 0.05 ? full : resize(full, scale));
-      const base = sizes.get(scale), k = full.width / base.width;
-      const left = noise / Math.max(1, 3.5 * sigma * k, k); // noise that survives smoothing
-      const window = Math.max(5, Math.round(radius * Math.max(base.width, base.height)));
-      const hit = pass(smooth(base, sigma), window, 1.5 + margin * left, invert, stats, budget);
-      if (hit) {
-        hit.corners = hit.corners.map((c) => ({ x: c.x * k, y: c.y * k }));
-        return hit;
-      }
+  /** The picture at the size and smoothing of a plan. The last one is kept: both colours of ink use it. */
+  let last, lastPlan;
+  const prepare = (plan) => {
+    if (plan === lastPlan) return last;
+    const [side, sigma, radius, margin] = plan, scale = Math.min(side / big, 3);
+    if (!sizes.has(scale)) sizes.set(scale, Math.abs(scale - 1) < 0.05 ? full : resize(full, scale));
+    const base = sizes.get(scale), k = full.width / base.width;
+    const left = noise / Math.max(1, 3.5 * sigma * k, k); // noise that survives smoothing
+    const window = Math.max(5, Math.round(radius * Math.max(base.width, base.height)));
+    lastPlan = plan;
+    return last = { gray: smooth(base, sigma), window, floor: 1.5 + margin * left, k };
+  };
+  // The likely colour of the ink goes first; the other one gets its best chance right after.
+  const [first, ...rest] = plans, guess = light && lightInk(prepare(first));
+  const order = !light ? plans.map((p) => [p, false])
+    : [[first, guess], [first, !guess], ...rest.map((p) => [p, guess]), ...rest.map((p) => [p, !guess])];
+  for (const [plan, invert] of order) {
+    if (performance.now() > budget) return null;
+    const { gray, window, floor, k } = prepare(plan);
+    const hit = pass(gray, window, floor, invert, stats, budget);
+    if (hit) {
+      hit.corners = hit.corners.map((c) => ({ x: c.x * k, y: c.y * k }));
+      return hit;
     }
   }
   return null;

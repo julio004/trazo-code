@@ -72,6 +72,31 @@ test('a repeated pattern that is not a code gives nothing', () => {
   }
 });
 
+test('light strokes are found as soon as dark ones, so that live video has time for them', () => {
+  for (const img of [shoot(page, rng(5), {}), shoot(page, rng(6), { px: 90 }), cloth({ turn: 20 }), cloth({ wave: 0.5 }, 8)]) {
+    const dark = {}, light = {};
+    assert.equal(read(img, { stats: dark })?.text, text);
+    assert.equal(read({ ...img, data: img.data.map((v) => 255 - v) }, { stats: light })?.text, text);
+    assert.equal(dark.passes, 1);
+    assert.equal(light.passes, 1);
+  }
+});
+
+test('a surface of the other colour around the code costs one more pass at most', () => {
+  for (const invert of [false, true]) {
+    const img = shoot(page, rng(7), { px: 200 }), n = 700, at = (n - img.width) >> 1, data = new Uint8ClampedArray(n * n);
+    const r = rng(1);
+    for (let i = 0; i < data.length; i++) { // the paper lies on a dark, uneven table
+      const x = (i % n) - at, y = Math.floor(i / n) - at;
+      const v = x >= 0 && y >= 0 && x < img.width && y < img.height ? img.data[y * img.width + x] : 50 + 20 * Math.sin(i % n / 9) + 4 * r.gauss();
+      data[i] = invert ? 255 - v : v;
+    }
+    const stats = {};
+    assert.equal(read({ data, width: n, height: n }, { stats })?.text, text);
+    assert.ok(stats.passes <= 2, `${stats.passes} passes`);
+  }
+});
+
 test('returns null when there is nothing to read, and respects the time limit', () => {
   assert.equal(read({ data: new Uint8Array(90000).fill(255), width: 300, height: 300 }), null);
   const r = rng(6), noise = { data: Uint8Array.from({ length: 250000 }, () => r() * 255), width: 500, height: 500 };
