@@ -107,7 +107,7 @@ const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="${s.width * mm}mm" 
 
 - Repítela en línea recta, no en ladrillo ni en espejo, y con el mismo texto en todas partes.
 - Cada lado de la foto debe mostrar al menos el código y tres celdas más. El contorno que se dibuja sobre la foto es el de una de las copias.
-- Fotos simuladas de tela con un código de 12 × 12, de 1.5 a 3.5 copias a lo ancho, con los 220 ms por cuadro que permite la app: 71 de 72 plana, 47 de 48 con ondas suaves, 17 de 24 con ondas fuertes. Medido en una computadora de escritorio; los teléfonos son más lentos. No se ha probado ninguna prenda real.
+- Fotos simuladas de tela con un código de 12 × 12, de 1.5 a 3.5 copias a lo ancho, con hasta 700 ms por cuadro, como en la app: 72 de 72 plana, 48 de 48 con ondas suaves, 17 de 24 con ondas fuertes, en unos 150 ms. Medido en una computadora de escritorio; los teléfonos son más lentos. No se ha probado ninguna prenda real.
 - Los códigos más grandes tardan más, porque hay más lugares donde puede estar el primer trazo. Para video en vivo, usa un texto corto.
 
 Sin dependencias, y con tipos para TypeScript. El sitio, la app y el laboratorio salen en inglés, o en español si el navegador está en español; un botón cambia el idioma. El laboratorio necesita un servidor web, porque usa módulos:

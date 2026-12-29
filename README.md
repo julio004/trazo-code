@@ -115,7 +115,7 @@ const tile = `<svg xmlns="http://www.w3.org/2000/svg" width="${s.width * mm}mm" 
 
 - Repeat it straight, not in a brick or mirrored layout, and with the same text everywhere.
 - Each side of the picture must show at least the code and three more cells. The outline drawn on the picture is one of the copies.
-- Simulated photos of cloth with a 12 × 12 code, 1.5 to 3.5 copies across, at the 220 ms per frame that the app allows: 71 of 72 flat, 47 of 48 with soft waves, 17 of 24 with strong waves. Measured on a desktop computer; phones are slower. No real garment has been tested.
+- Simulated photos of cloth with a 12 × 12 code, 1.5 to 3.5 copies across, with up to 700 ms per frame, as in the app: 72 of 72 flat, 48 of 48 with soft waves, 17 of 24 with strong waves, in about 150 ms. Measured on a desktop computer; phones are slower. No real garment has been tested.
 - Larger codes take longer, because there are more places where the first stroke can be. Use a short text for live video.
 
 No dependencies, and types for TypeScript are included. The lab page needs a web server, because it uses modules:

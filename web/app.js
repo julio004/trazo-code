@@ -234,7 +234,9 @@ async function watch(me) {
     const side = Math.min(v.videoWidth, v.videoHeight);
     const img = grab(v, (v.videoWidth - side) / 2, (v.videoHeight - side) / 2, side, side, 900);
     const size = img.width;
-    const [hit] = await analyse(img, 220, [turn++ % 3 ? 'Trazo' : 'QR']);
+    // One frame for QR, a quick one for Trazo and a long one, for repeated codes and slow phones. Confirming is worth a long one too.
+    const kind = turn++ % 3;
+    const [hit] = await analyse(img, kind === 2 || last ? 700 : 220, [kind ? 'Trazo' : 'QR']);
     if (me !== session) return;
     if (!hit) { if (++missed > 4) { last = null; outline(null, 1, 1); } await wait(20); continue; }
     missed = 0;

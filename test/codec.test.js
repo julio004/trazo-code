@@ -31,6 +31,15 @@ test('survives a quarter of the strokes missing at level H', () => {
   assert.equal(decodeCells(z, sym.width, sym.height)?.text, 'https://example.org');
 });
 
+test('in a hurry, a clean codeword is read and a shifted one is dropped, at every level', () => {
+  for (const level of Object.keys(LEVELS)) for (const text of ['hola', 'https://example.org']) {
+    const sym = encode(text, { level }), z = ideal(sym), n = 2 * sym.width;
+    assert.equal(decodeCells(z, sym.width, sym.height, 1, undefined, true)?.text, text);
+    const shifted = Float32Array.from(z, (_, i) => z[(i + n) % z.length]); // one row up
+    assert.equal(decodeCells(shifted, sym.width, sym.height, 1, undefined, true), null);
+  }
+});
+
 test('rejects oversized text and unknown levels', () => {
   assert.throws(() => encode('é'.repeat(4000)), RangeError);
   assert.throws(() => encode('a', { level: 'Z' }), RangeError);

@@ -2,6 +2,7 @@
 // Everything is derived from (K, E): there are no tables to ship.
 
 const BETA = 2 ** 0.25;
+const SURE = 1e6; // soft value of a bit the decoder knows
 
 /** Reverse the low m bits of i. */
 function bitrev(i, m) {
@@ -76,47 +77,68 @@ export function encode(bits, E) {
 }
 
 /**
- * The same as a list of one path, but several times faster: it goes through the code as a tree and
- * settles at once the branches where every bit is frozen or none is.
+ * A list of one path, but several times faster: it goes through the code as a tree and settles at once
+ * the branches where every bit is frozen or none is. Frozen bits must come out as 0: in a hurry, it gives
+ * up, with null, once enough of them say that this is not a codeword. That can miss a very noisy one.
  */
-function decodeOne(chan, { N, m, frozen, info }) {
-  const soft = Array.from({ length: m + 1 }, (_, d) => (d ? new Float32Array(N >> d) : chan));
-  const x = new Uint8Array(N), known = new Int32Array(N + 1);
-  for (let i = 0; i < N; i++) known[i + 1] = known[i] + frozen[i];
-  let metric = 0;
+function decodeOne(chan, code, hurry) {
+  const { N, m, frozen, info } = code;
+  if (!code.work) { // memory to reuse: a repeated symbol needs thousands of calls
+    const known = new Int32Array(N + 1);
+    for (let i = 0; i < N; i++) known[i + 1] = known[i] + frozen[i];
+    code.work = { known, x: new Uint8Array(N), soft: Array.from({ length: m + 1 }, (_, d) => new Float32Array(N >> d)) };
+  }
+  const { known, x, soft } = code.work;
+  soft[0] = chan;
+  let wrong = 0, total = 0, seen = 0;
+  /** False to give up. */
   const walk = (d, from) => {
     const v = soft[d], n = N >> d, fixed = known[from + n] - known[from];
-    if (fixed === n) { for (let b = 0; b < n; b++) if (v[b] < 0) metric -= v[b]; return; } // x stays 0
-    if (!fixed) { for (let b = 0; b < n; b++) x[from + b] = v[b] < 0 ? 1 : 0; return; }
+    if (fixed === n) {
+      for (let b = 0; b < n; b++) {
+        const p = v[b];
+        x[from + b] = 0;
+        if (p < 0) { wrong -= p; total -= p; seen++; } else if (p > 0 && p < SURE / 2) { total += p; seen++; }
+      }
+      return !hurry || seen < 32 || wrong <= 0.4 * total;
+    }
+    if (!fixed) {
+      for (let b = 0; b < n; b++) x[from + b] = v[b] < 0 ? 1 : 0;
+      return true;
+    }
     const h = n >> 1, out = soft[d + 1];
     for (let b = 0; b < h; b++) {
-      const p = v[b], q = v[b + h], least = Math.min(Math.abs(p), Math.abs(q));
+      const p = v[b], q = v[b + h], a = p < 0 ? -p : p, c = q < 0 ? -q : q, least = a < c ? a : c;
       out[b] = p < 0 !== q < 0 ? -least : least;
     }
-    walk(d + 1, from);
+    if (!walk(d + 1, from)) return false;
     for (let b = 0; b < h; b++) out[b] = v[b + h] + (x[from + b] ? -v[b] : v[b]);
-    walk(d + 1, from + h);
+    if (!walk(d + 1, from + h)) return false;
     for (let b = from; b < from + h; b++) x[b] ^= x[b + h];
+    return true;
   };
-  walk(0, 0);
+  if (!walk(0, 0)) return null;
   // x is the codeword. The code is its own inverse, so encoding it gives the message.
   for (let h = 1; h < N; h *= 2) for (let i = 0; i < N; i += 2 * h) for (let j = i; j < i + h; j++) x[j] ^= x[j + h];
-  return { bits: Uint8Array.from(info, (i) => x[i]), metric };
+  const bits = new Uint8Array(info.length);
+  for (let i = 0; i < bits.length; i++) bits[i] = x[info[i]];
+  return { bits, metric: wrong };
 }
 
 /**
  * List decoder. llr[j] > 0 means transmitted bit j is probably 0; 0 is an erasure.
  * Returns candidate messages (Uint8Array of K bits), most likely first.
+ * hurry, only with L = 1: drop at once what does not look like a codeword, and return none.
  */
-export function decodeList(llr, K, L = 8) {
+export function decodeList(llr, K, L = 8, hurry = false) {
   const E = llr.length;
   const { N, m, frozen, info, tx, shortened } = construct(K, E);
 
   const chan = new Float32Array(N);
   for (let j = 0; j < E; j++) chan[tx[j]] += llr[j];
-  for (const i of shortened) chan[i] = 1e6;
+  for (const i of shortened) chan[i] = SURE;
 
-  if (L === 1) return [decodeOne(chan, construct(K, E))];
+  if (L === 1) return [decodeOne(chan, construct(K, E), hurry)].filter(Boolean);
 
   // Layer d holds arrays of size N >> d. Arrays are shared between paths and copied on write.
   const P = [], C = [], ref = [], free = [];

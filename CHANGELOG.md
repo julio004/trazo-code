@@ -6,6 +6,7 @@ While the version is below 1.0, the format may change, and codes made with one v
 
 - The reader accepts a code repeated without gaps, like the weave of a fabric, to cover a whole garment or wall. It adds up all the copies in the picture. Single codes do not change; earlier readers do not read a weave.
 - Light strokes on a dark background are read as fast as dark ones on a light background, so they also work with the live camera. Before, the reader ran out of time in each video frame.
+- The live camera gives some frames more time, so repeated codes and slow phones have a chance, and the search for the first stroke of a repeated code is several times faster.
 - The site has a page for each use case, in English and Spanish: drawing by hand, fabric, damaged labels, scavenger hunts, curved surfaces and tattoos.
 
 ## 0.2.0

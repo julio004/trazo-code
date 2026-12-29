@@ -456,7 +456,7 @@ function tryWeave(grid, nodes, box, stats, budget) {
         z[q++] = o.z[p]; z[q++] = o.z[p + 1];
       }
       stats.decodes++;
-      const hit = decodeCells(z, o.W, o.H, 1);
+      const hit = decodeCells(z, o.W, o.H, 1, undefined, true); // in a hurry: adding up the copies leaves little noise
       if (!hit || hit.agreement < 0.8) continue; // so many tries need more proof than the checksum
       // Outline the copy closest to the middle.
       const [x, y] = k & 1 ? [b, a] : [a, b];

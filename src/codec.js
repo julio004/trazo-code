@@ -236,7 +236,7 @@ export function encodeBits(message, W, H, level) {
  * counter-clockwise; a missing stroke is (0, 0). Returns { text, level, agreement } or null.
  * A password-protected symbol has text null and its message in `sealed`, for unseal().
  */
-export function decodeCells(z, W, H, L = 8, levels = LEVEL_ORDER) {
+export function decodeCells(z, W, H, L = 8, levels = LEVEL_ORDER, hurry = false) {
   if (!validSize(W, H)) return null;
   const E = 2 * W * H;
   const { order, mask } = layout(W, H);
@@ -249,7 +249,7 @@ export function decodeCells(z, W, H, L = 8, levels = LEVEL_ORDER) {
   for (const level of levels) {
     const K = infoBits(W * H, level);
     if (K <= CRC_BITS) continue;
-    for (const { bits } of decodeList(llr, K, L)) {
+    for (const { bits } of decodeList(llr, K, L, hurry)) {
       let crc = 0;
       for (let i = K - CRC_BITS; i < K; i++) crc = crc * 2 + bits[i];
       const body = bits.subarray(0, K - CRC_BITS);
